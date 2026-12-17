@@ -1,10 +1,13 @@
 import { Mail, MapPin, MessageSquare, Phone, Send } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaTelegram } from 'react-icons/fa';
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { PERSONAL_INFO, SOCIAL_LINKS } from '../../utils/constants';
 import FadeIn from '../animations/FadeIn';
 
 const Contact = () => {
+    const navigate = useNavigate();
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -20,7 +23,7 @@ const Contact = () => {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!formData.name || !formData.email || !formData.message) {
@@ -34,12 +37,43 @@ const Contact = () => {
             return;
         }
 
-        setStatus({ type: 'success', message: "Message sent successfully! I'll get back to you soon." });
-        setFormData({ name: '', email: '', message: '' });
+        const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+        const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+        const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-        setTimeout(() => {
-            setStatus({ type: '', message: '' })
-        }, 5000);
+        if (!serviceId || !templateId || !publicKey) {
+            setStatus({ type: 'error', message: 'The contact form is not configured yet. Please email me directly.' });
+            return;
+        }
+
+        setIsSubmitting(true);
+        setStatus({ type: '', message: '' });
+
+        try {
+            const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    service_id: serviceId,
+                    template_id: templateId,
+                    user_id: publicKey,
+                    template_params: {
+                        name: formData.name.trim(),
+                        email: formData.email.trim(),
+                        message: formData.message.trim(),
+                    },
+                }),
+            });
+
+            if (!response.ok) throw new Error('EmailJS request failed');
+
+            setFormData({ name: '', email: '', message: '' });
+            navigate('/thank-you');
+        } catch {
+            setStatus({ type: 'error', message: 'Your message could not be sent. Please try again or email me directly.' });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const socialIcons = {
@@ -117,9 +151,10 @@ const Contact = () => {
 
                                 <button
                                     type='submit'
+                                    disabled={isSubmitting}
                                     className='w-full px-6 py-3 bg-gradient-to-r from-primary/10 to-primary rounded-xl text-white hover:shadow-2xl hover:shadow-primary/30 flex items-center justify-center gap-2 group transition-all duration-300'
                                 >
-                                    <span>Send Message</span>
+                                    <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
                                     <Send className='w-5 h-5 group-hover:translate-x-1 transition-transform duration-300' />
                                 </button>
 

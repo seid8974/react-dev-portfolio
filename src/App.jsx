@@ -12,6 +12,7 @@ import Contact from './components/sections/Contact'
 import ScrollToTop from './components/ui/ScrollToTop'
 import SplashScreen from './components/ui/SplashScreen'
 import NotFound from './pages/NotFound'
+import ThankYou from './pages/ThankYou'
 
 const Home = () => (
   <>
@@ -42,6 +43,7 @@ const App = () => {
       <div className='min-h-screen bg-black'>
         <Routes>
           <Route path='/' element={<Home />} />
+          <Route path='/thank-you' element={<ThankYou />} />
           <Route path='*' element={<NotFound />} />
         </Routes>
       </div>
