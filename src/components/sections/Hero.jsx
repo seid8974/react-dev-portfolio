@@ -80,19 +80,19 @@ const Hero = () => {
                                     <FadeIn delay={500}>
                                         <div className='flex items-center gap-4 bg-black/40 backdrop-blur-sm border border-white/10 rounded-full px-6 py-2'>
                                             <div className='w-6 h-6 flex items-center justify-center hover:scale-110 transition-transform duration-300'>
-                                                <SiReact className='w-full h-full text-primary' />
+                                                <SiReact className='w-full h-full text-primary' aria-hidden='true' />
                                             </div>
                                             <div className='w-6 h-6 flex items-center justify-center hover:scale-110 transition-transform duration-300'>
-                                                <SiNextdotjs className='w-full h-full text-primary' />
+                                                <SiNextdotjs className='w-full h-full text-primary' aria-hidden='true' />
                                             </div>
                                             <div className='w-6 h-6 flex items-center justify-center hover:scale-110 transition-transform duration-300'>
-                                                <SiNodedotjs className='w-full h-full text-primary' />
+                                                <SiNodedotjs className='w-full h-full text-primary' aria-hidden='true' />
                                             </div>
                                             <div className='w-6 h-6 flex items-center justify-center hover:scale-110 transition-transform duration-300'>
-                                                <SiTailwindcss className='w-full h-full text-primary' />
+                                                <SiTailwindcss className='w-full h-full text-primary' aria-hidden='true' />
                                             </div>
                                             <div className='w-6 h-6 flex items-center justify-center hover:scale-110 transition-transform duration-300'>
-                                                <SiMongodb className='w-full h-full text-primary' />
+                                                <SiMongodb className='w-full h-full text-primary' aria-hidden='true' />
                                             </div>
                                         </div>
                                     </FadeIn>
@@ -106,8 +106,10 @@ const Hero = () => {
 
             {/* scroll indicator */}
             <button
+                type="button"
                 onClick={() => scrollToSection('about')}
                 className='absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce'
+                aria-label='Scroll to About section'
             >
                 <ChevronDown className='w-8 h-8 text-primary' />
             </button>

@@ -39,9 +39,9 @@ const About = () => {
 
 
               <FadeIn delay={100}>
-                <h1 className='text-4xl lg:text-5xl font-normal text-white leading-tight'>
+                <h2 className='text-4xl lg:text-5xl font-normal text-white leading-tight'>
                   Crafting Digital Experiences That Matter
-                </h1>
+                </h2>
               </FadeIn>
 
               <FadeIn delay={200}>
@@ -55,24 +55,20 @@ const About = () => {
 
               </FadeIn>
 
+              <FadeIn delay={300}>
+                <div className="grid grid-cols-3 gap-6">
+                  {ABOUT_STATS.map((stat, index) => (
+                    <div key={index} className='relative'>
+                      <div className="absolute -left-4 top-0 h-full w-1 rounded-full bg-gradient-to-b from-primary via-primary/50 to-primary/20" />
+                      <div className="mb-2 font-mono text-3xl font-normal text-white">{stat.value}</div>
+                      <p className="text-sm leading-snug text-white/60">{stat.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </FadeIn>
+
             </div>
 
-
-            <FadeIn delay={300}>
-              <div className="grid grid-cols-3 gap-6">
-                {ABOUT_STATS.map((stat, index) => (
-                  <div key={index} className='relative'>
-                    <div className="absolute -left-4 top-0 w-1 h-full bg-gradient-to-b from-primary via-primary/50 to-primary/20 rounded-full"></div>
-                    <div className="text-3xl font-normal text-white mb-2 font-mono">
-                      {stat.value}
-                    </div>
-                    <p className="text-sm text-white/60 leading-snug">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </FadeIn>
 
             <FadeIn delay={400}>
               <button
@@ -137,26 +133,20 @@ const About = () => {
                 </div>
               </div>
 
-              <div className="col-span-2 relative group">
-                <div className='absolute inset-0 bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-300'></div>
-                <div className='relative bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-primary/30 transition-all duration-300'>
-                  <div className='grid grid-cols-3  gap-6 text-center'>
-                    <div className=''>
-                      <div className='text-2xl font-bold text-primary mb-1'>100%</div>
-                      <div className='text-xs text-white/60'>Client Satisfaction</div>
-                    </div>
-
-                    <div className=''>
-                      <div className='text-2xl font-bold text-primary mb-1'>24/7</div>
-                      <div className='text-xs text-white/60'>Support Available</div>
-                    </div>
-
-                    <div className=''>
-                      <div className='text-2xl font-bold text-primary mb-1'>Fast</div>
-                      <div className='text-xs text-white/60'>Delivery Time</div>
-                    </div>
+              <div className="col-span-2 rounded-2xl border border-white/10 bg-white/5 p-6">
+                <div className="grid grid-cols-3 gap-4 text-center">
+                  <div>
+                    <p className="mb-1 font-semibold text-primary">Clear</p>
+                    <p className="text-xs text-white/60">Communication</p>
                   </div>
-
+                  <div>
+                    <p className="mb-1 font-semibold text-primary">Thoughtful</p>
+                    <p className="text-xs text-white/60">Problem solving</p>
+                  </div>
+                  <div>
+                    <p className="mb-1 font-semibold text-primary">Reliable</p>
+                    <p className="text-xs text-white/60">Collaboration</p>
+                  </div>
                 </div>
               </div>
 
@@ -169,9 +159,9 @@ const About = () => {
         <FadeIn delay={500}>
           <div className='flex flex-col items-center gap-8'>
             <div className='text-center'>
-              <h3 className='text-2xl font-normal text-white mb-2'>
+              <h2 className='text-2xl font-normal text-white mb-2'>
                 Tech Stack & Expertise
-              </h3>
+              </h2>
               <p className="text-sm text-white/60">
                 Technologies I work with to build amazing production
               </p>
@@ -183,7 +173,7 @@ const About = () => {
                   key={index}
                   className='group relative bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/50 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:scale-105 '
                 >
-                  <skill.icon className='text-3xl text-primary' />
+                  <skill.icon className='text-3xl text-primary' aria-hidden='true' />
                   <div className="text-sm text-white/80 font-medium text-center">
                     {skill.name}
                   </div>

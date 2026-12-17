@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { getScrollBehavior } from '../utils/motion'
 
 export const useScrollSpy = (sectionIds, offset = 200) => {
     const [activeSection, setActiveSection] = useState('');
@@ -40,7 +41,7 @@ export const scrollToSection = (sectionId, offset = 80) => {
         const top = section.offsetTop - offset;
         window.scrollTo({
             top,
-            behavior: 'smooth'
+            behavior: getScrollBehavior()
         });
     }
 };

@@ -1,5 +1,6 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 const ProjectCard = ({ project }) => {
   const { title, description, image, technologies, demoUrl, githubUrl } =
@@ -24,6 +25,7 @@ const ProjectCard = ({ project }) => {
               rel="noopener noreferrer"
               className="p-2.5 bg-white/10 backdrop-blur-md rounded-lg border border-white/20 hover:bg-primary/30 hover:border-primary/50 transition-all duration-300 hover:scale-110"
               title="View Demo"
+              aria-label={`View ${title} live demo`}
             >
               <ExternalLink className="w-4 h-4 text-white" />
             </a>
@@ -35,6 +37,7 @@ const ProjectCard = ({ project }) => {
               rel="noopener noreferrer"
               className="p-2.5 bg-white/10 backdrop-blur-md rounded-lg border border-white/20 hover:bg-primary/30 hover:border-primary/50 transition-all duration-300 hover:scale-110"
               title="View Code"
+              aria-label={`View ${title} source code`}
             >
               <FaGithub className="w-4 h-4 text-white" />
             </a>
@@ -68,6 +71,13 @@ const ProjectCard = ({ project }) => {
             </span>
           ))}
         </div>
+
+        <Link
+          to={`/projects/${project.slug}`}
+          className="inline-flex items-center gap-2 pt-1 text-sm font-medium text-primary transition hover:text-white focus:outline-none focus:ring-2 focus:ring-primary"
+        >
+          Read case study <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 import { services } from '../../datas/services'
-import * as Icons from 'lucide-react'
-import { Wrench } from 'lucide-react'
+import { Code2, Database, Layers, Layout, Server, Smartphone, Wrench, Zap } from 'lucide-react'
 import FadeIn from '../animations/FadeIn'
+
+const serviceIcons = { Code2, Database, Layers, Layout, Server, Smartphone, Zap }
 
 const Services = () => {
 
@@ -42,7 +43,7 @@ const Services = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     {services.slice(0, 2).map((service, index) => {
-                        const IconComponent = Icons[service.icon] || Icons.Code2;
+                        const IconComponent = serviceIcons[service.icon] || Code2;
                         return (
                             <FadeIn key={service.id} delay={100 + index * 100}>
                                 <div className="group relative bg-white/5 border border-white/10 rounded-3xl p-8 hover:border-primary/30 transition-all duration-300 h-full min-h-[200px] flex flex-col">
@@ -70,7 +71,7 @@ const Services = () => {
 
                 <div className="grid grid-cols-1  md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {services.slice(2).map((service, index) => {
-                        const IconComponent = Icons[service.icon] || Icons.Code2;
+                        const IconComponent = serviceIcons[service.icon] || Code2;
                         return (
                             <FadeIn key={service.id} delay={300 + index * 100}>
                                 <div className="group relative bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 h-full">

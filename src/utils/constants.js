@@ -23,8 +23,8 @@ export const PERSONAL_INFO = {
     location: 'Remote',
     resumeUrl: '/resume.pdf',
     tagline: 'Building modern web applications with clean code and great user experiences.',
-    heroTitle: 'Full-Stack Developer | MERN & PERN Stack',
-    heroSubtitle: 'Passionate about building modern, scalable web applications. Currently mastering both MERN and PERN stacks — writing clean code and shipping real projects.',
+    heroTitle: 'I build useful, full-stack web apps',
+    heroSubtitle: 'I create responsive web products for individuals, teams, and small businesses. My work combines clear React interfaces with practical APIs and databases, from AI-powered meal planning to real-time chat.',
     bio: [
         'I\'m Seid Mohammed, a junior full-stack developer from Ethiopia with a passion for building clean, responsive web applications using the MERN and PERN stacks — MongoDB, Express, React, Node.js, and PostgreSQL.',
         'I specialize in crafting modern UIs with React and Tailwind CSS, building RESTful APIs with Node.js and Express, and working with both SQL and NoSQL databases. I\'m driven by a desire to grow fast, write clean code, and deliver real value through every project I build.'
@@ -34,13 +34,8 @@ export const PERSONAL_INFO = {
 export const STATS = [
     { value: '4+', label: 'Years Learning' },
     { value: '15+', label: 'Projects Built' },
-    { value: '3+', label: 'MERN & PERN' },
     { value: '8+', label: 'Technologies' },
 ];
 
-export const ABOUT_STATS = [
-    { value: '4+', label: 'Years Learning' },
-    { value: '15+', label: 'Projects Built' },
-    { value: '8+', label: 'Technologies' },
-];
+export const ABOUT_STATS = STATS;
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 
 export const useScrollReveal = (options = {}) => {
@@ -28,11 +28,7 @@ export const useScrollReveal = (options = {}) => {
 
         observer.observe(element);
 
-        return () => {
-            if (element) {
-                observer.observe(element);
-            }
-        };
+        return () => observer.disconnect();
     }, [threshold, rootMargin]);
 
     return { ref, isVisible };

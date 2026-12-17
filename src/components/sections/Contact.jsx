@@ -133,6 +133,8 @@ const Contact = () => {
                   </label>
                   <input
                     type="text"
+                    required
+                    autoComplete="name"
                     id="name"
                     name="name"
                     value={formData.name}
@@ -151,6 +153,8 @@ const Contact = () => {
                   </label>
                   <input
                     type="email"
+                    required
+                    autoComplete="email"
                     id="email"
                     name="email"
                     value={formData.email}
@@ -170,6 +174,7 @@ const Contact = () => {
                   <textarea
                     id="message"
                     name="message"
+                    required
                     value={formData.message}
                     onChange={handleChange}
                     rows={5}
@@ -181,7 +186,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full px-6 py-3 bg-gradient-to-r from-primary/10 to-primary rounded-xl text-white hover:shadow-2xl hover:shadow-primary/30 flex items-center justify-center gap-2 group transition-all duration-300"
+                  className="w-full px-6 py-3 bg-gradient-to-r from-primary to-[#ABFF80] rounded-xl text-black hover:shadow-2xl hover:shadow-primary/30 flex items-center justify-center gap-2 group transition-all duration-300"
                 >
                   <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
                   <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
@@ -189,6 +194,8 @@ const Contact = () => {
 
                 {status.message && (
                   <div
+                    role={status.type === "error" ? "alert" : "status"}
+                    aria-live="polite"
                     className={`p-4 rounded-xl ${
                       status.type === "success"
                         ? "bg-green-500/10 border border-green-500/20 text-green-400"

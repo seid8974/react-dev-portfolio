@@ -6,15 +6,33 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { projects, categories } from "../../datas/projects";
 import FadeIn from "../animations/FadeIn";
 import ProjectCard from "../ui/ProjectCard";
+import { getScrollBehavior } from '../../utils/motion'
 
 const Projects = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [visibleCardCount, setVisibleCardCount] = useState(1);
   const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const updateVisibleCardCount = () => {
+      const slide = container.querySelector("[data-project-slide]");
+      if (!slide) return;
+      setVisibleCardCount(Math.max(1, Math.floor((container.clientWidth + 24) / (slide.offsetWidth + 24))));
+    };
+
+    updateVisibleCardCount();
+    const observer = new ResizeObserver(updateVisibleCardCount);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [activeCategory]);
 
   const filteredProjects =
     activeCategory === "All"
@@ -25,24 +43,26 @@ const Projects = () => {
     setActiveCategory(category);
     setCurrentIndex(0);
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
+      scrollContainerRef.current.scrollTo({ left: 0, behavior: getScrollBehavior() });
     }
   };
 
   const scrollToIndex = (index) => {
-    setCurrentIndex(index);
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
-      const cardWidth = container.offsetWidth / 3;
+      const slide = container.querySelector("[data-project-slide]");
+      const maxIndex = Math.max(0, filteredProjects.length - visibleCardCount);
+      const safeIndex = Math.min(Math.max(index, 0), maxIndex);
+      setCurrentIndex(safeIndex);
       container.scrollTo({
-        left: cardWidth * index,
-        behavior: "smooth",
+        left: slide ? (slide.offsetWidth + 24) * safeIndex : 0,
+        behavior: getScrollBehavior(),
       });
     }
   };
 
   const nextSlide = () => {
-    const maxIndex = Math.max(0, filteredProjects.length - 3);
+    const maxIndex = Math.max(0, filteredProjects.length - visibleCardCount);
     const newIndex = Math.min(currentIndex + 1, maxIndex);
     scrollToIndex(newIndex);
   };
@@ -57,6 +77,7 @@ const Projects = () => {
     "Web Apps": Globe,
     "Full Stack": Zap,
   };
+  const maxSlideIndex = Math.max(0, filteredProjects.length - visibleCardCount);
 
   return (
     <section id="projects" className="relative py-20 bg-black overflow-hidden ">
@@ -87,6 +108,7 @@ const Projects = () => {
               <button
                 key={category}
                 onClick={() => handleCategoryChange(category)}
+                aria-pressed={activeCategory === category}
                 className={`group relative px-6 py-3 rounded-full font-medium transition-all duration-300 ${activeCategory === category ? "text-white" : "text-white/60 hover:text-white"}`}
               >
                 <div
@@ -113,11 +135,27 @@ const Projects = () => {
             <div
               className="overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar"
               ref={scrollContainerRef}
+              tabIndex={0}
+              aria-label="Project cards. Use the left and right arrow keys to browse."
+              onKeyDown={(event) => {
+                if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  nextSlide();
+                } else if (event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  prevSlide();
+                }
+              }}
+              onScroll={(event) => {
+                const slide = event.currentTarget.querySelector("[data-project-slide]");
+                if (slide) setCurrentIndex(Math.round(event.currentTarget.scrollLeft / (slide.offsetWidth + 24)));
+              }}
             >
               <div className="flex gap-6 pb-4">
-                {filteredProjects.map((project, index) => (
+                {filteredProjects.map((project) => (
                   <div
                     key={project.id}
+                    data-project-slide
                     className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start"
                   >
                     <ProjectCard project={project} />
@@ -126,7 +164,7 @@ const Projects = () => {
               </div>
             </div>
 
-            {filteredProjects.length > 3 && (
+            {filteredProjects.length > 1 && (
               <>
                 <button
                   onClick={prevSlide}
@@ -139,7 +177,7 @@ const Projects = () => {
 
                 <button
                   onClick={nextSlide}
-                  disabled={currentIndex >= filteredProjects.length - 3}
+                  disabled={currentIndex >= maxSlideIndex}
                   className="flex absolute right-0 top-1/2 translate-x-2 lg:translate-x-4 items-center justify-center w-10 h-10 lg:w-12 lg:h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label="Next Projects"
                 >
@@ -148,16 +186,14 @@ const Projects = () => {
               </>
             )}
 
-            {filteredProjects.length > 3 && (
+            {maxSlideIndex > 0 && (
               <div className="flex items-center justify-center gap-2 mt-8">
-                {Array.from({
-                  length: Math.max(0, filteredProjects.length - 2),
-                }).map((_, index) => (
+                {Array.from({ length: maxSlideIndex + 1 }).map((_, index) => (
                   <button
                     key={index}
                     onClick={() => scrollToIndex(index)}
-                    className={`transition-all duration-300 rounded-full ${index === currentIndex ? "bg-primary w-6 h-2" : "bg-white/30 w-2 h-2 hover:bg-white/30"}`}
-                    aria-label={`Go to slide ${index + 1}`}
+                    className={`transition-all duration-300 rounded-full ${index === currentIndex ? "bg-primary w-6 h-2" : "bg-white/60 w-2 h-2 hover:bg-white/80"}`}
+                    aria-label={`Go to project group ${index + 1}`}
                   />
                 ))}
               </div>

@@ -5,10 +5,14 @@ const FadeIn = ({ children, delay = 0, duration = 500, threshold = 0.1 }) => {
   const elementRef = useRef(null);
 
   useEffect(() => {
+    const element = elementRef.current;
+    if (!element) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isVisible) {
+        if (entry.isIntersecting) {
           setIsVisible(true);
+          observer.unobserve(element);
         }
       }, {
       threshold: threshold,
@@ -16,15 +20,9 @@ const FadeIn = ({ children, delay = 0, duration = 500, threshold = 0.1 }) => {
     }
     );
 
-    if (elementRef.current) {
-      observer.observe(elementRef.current);
-    }
-    return () => {
-      if (elementRef.current) {
-        observer.unobserve(elementRef.current);
-      }
-    };
-  }, [threshold, isVisible]);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [threshold]);
 
   return (
     <div
