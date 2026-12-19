@@ -1,5 +1,5 @@
 import { Code2, Download, Sparkles } from 'lucide-react';
-import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiMongodb } from 'react-icons/si';
+import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiNodedotjs, SiMongodb } from 'react-icons/si';
 import { PERSONAL_INFO, ABOUT_STATS } from '../../utils/constants';
 import FadeIn from '../animations/FadeIn';
 import RadialGradientBackground from '../backgrounds/RadialGradientBackground';
@@ -11,7 +11,7 @@ const About = () => {
     { name: 'Next.js', icon: SiNextdotjs, color: '#000000' },
     { name: 'TypeScript', icon: SiTypescript, color: '#317BC6' },
     { name: 'Tailwind CSS', icon: SiTailwindcss, color: '#068604' },
-    { name: 'Node.js', icon: SiReact, color: '#339933' },
+    { name: 'Node.js', icon: SiNodedotjs, color: '#339933' },
     { name: 'MongoDB', icon: SiMongodb, color: '#47A24B' },
   ];
 
@@ -167,20 +167,29 @@ const About = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 w-full gap-4 max-w-4xl">
-              {skills.map((skill, index) => (
-                <div
-                  key={index}
-                  className='group relative bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/50 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:scale-105 '
-                >
-                  <skill.icon className='text-3xl text-primary' aria-hidden='true' />
-                  <div className="text-sm text-white/80 font-medium text-center">
-                    {skill.name}
+            <div className="tech-marquee w-full max-w-4xl overflow-hidden" role="region" aria-label="Technology stack">
+              <div className="tech-marquee-track flex w-max">
+                {[false, true].map((isDuplicate) => (
+                  <div
+                    key={isDuplicate ? 'duplicate' : 'technologies'}
+                    className="tech-marquee-group flex shrink-0"
+                    role={isDuplicate ? undefined : 'list'}
+                    aria-hidden={isDuplicate ? 'true' : undefined}
+                  >
+                    {skills.map((skill) => (
+                      <div
+                        key={`${isDuplicate ? 'duplicate-' : ''}${skill.name}`}
+                        className='group relative flex h-28 w-[136px] shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-6 transition-colors hover:border-primary/50 hover:bg-white/10'
+                        role={isDuplicate ? undefined : 'listitem'}
+                      >
+                        <skill.icon className='text-3xl text-primary' aria-hidden='true' />
+                        <div className="text-center text-sm font-medium text-white/80">{skill.name}</div>
+                        <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/0 to-primary/0 transition-all duration-300 group-hover:from-primary/10 group-hover:to-primary/10" />
+                      </div>
+                    ))}
                   </div>
-
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/10 group-hover:to-primary/10 rounded-2xl transition-all duration-300"></div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </FadeIn>

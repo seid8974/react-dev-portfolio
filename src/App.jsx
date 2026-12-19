@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
@@ -14,6 +14,8 @@ import SplashScreen from './components/ui/SplashScreen'
 import NotFound from './pages/NotFound'
 import ThankYou from './pages/ThankYou'
 import ProjectCaseStudy from './pages/ProjectCaseStudy'
+
+const AdminRoutes = lazy(() => import('./admin/AdminRoutes'))
 
 const Home = () => (
   <>
@@ -37,18 +39,17 @@ const Home = () => (
 
 const App = () => {
   const [loading, setLoading] = useState(true);
-
-  if (loading) {
-    return <SplashScreen onComplete={() => setLoading(false)} />;
-  }
+  const finishSplash = useCallback(() => setLoading(false), []);
 
   return (
     <BrowserRouter>
+      {loading && <SplashScreen onComplete={finishSplash} />}
       <div className='min-h-screen bg-black'>
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/projects/:slug' element={<ProjectCaseStudy />} />
           <Route path='/thank-you' element={<ThankYou />} />
+          <Route path='/admin/*' element={<Suspense fallback={<main className="flex min-h-screen items-center justify-center bg-[#090a09] text-sm text-white/60">Loading admin…</main>}><AdminRoutes /></Suspense>} />
           <Route path='*' element={<NotFound />} />
         </Routes>
       </div>

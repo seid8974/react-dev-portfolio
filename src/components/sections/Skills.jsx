@@ -1,4 +1,5 @@
-import { skills } from '../../datas/skills'
+import { skills as fallbackSkills } from '../../datas/skills'
+import usePortfolioContent from '../../hooks/usePortfolioContent'
 import {
     Code2, FileCode, FileType, Zap, Globe, Palette, Server, Database,
     Lock, GitBranch, Smartphone, LayoutGrid, Rocket, Sparkles,
@@ -11,28 +12,17 @@ const skillIcons = {
 }
 
 const Skills = () => {
+    const skills = usePortfolioContent('skills', fallbackSkills);
 
-    const skillCategories = {
-        'Frontend Development': [
-            skills.find(s => s.name === 'React.js'),
-            skills.find(s => s.name === 'JavaScript'),
-            skills.find(s => s.name === 'TypeScript'),
-            skills.find(s => s.name === 'Next.js'),
-            skills.find(s => s.name === 'Tailwind CSS'),
-            skills.find(s => s.name === 'Redox'),
-        ].filter(Boolean),
-        'Backend & APIs': [
-            skills.find(s => s.name === 'Node.js'),
-            skills.find(s => s.name === 'Express.js'),
-            skills.find(s => s.name === 'REST APIs'),
-        ].filter(Boolean),
-        'Tools  & Others': [
-            skills.find(s => s.name === 'Git & Github'),
-            skills.find(s => s.name === 'Responsive Design'),
-            skills.find(s => s.name === 'Figma'),
-            skills.find(s => s.name === 'Vite'),
-        ].filter(Boolean),
-    };
+    const frontendSkills = new Set(['React.js', 'JavaScript', 'TypeScript', 'Next.js', 'HTML/CSS', 'Tailwind CSS']);
+    const backendSkills = new Set(['Node.js', 'Express.js', 'MongoDB', 'PostgreSQL', 'REST APIs', 'JWT / Auth']);
+    const skillCategories = skills.reduce((groups, skill) => {
+        const category = skill.category || (frontendSkills.has(skill.name)
+            ? 'Frontend Development'
+            : backendSkills.has(skill.name) ? 'Backend & APIs' : 'Tools & Others');
+        groups[category] = [...(groups[category] || []), skill];
+        return groups;
+    }, {});
 
     const getProficiencyLevel = (level) => {
         const levels = {

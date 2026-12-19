@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { testimonials } from '../../datas/testimonials'
+import { testimonials as fallbackTestimonials } from '../../datas/testimonials'
+import usePortfolioContent from '../../hooks/usePortfolioContent'
 import FadeIn from '../animations/FadeIn'
 import { getScrollBehavior } from '../../utils/motion'
 
 const Testimonials = () => {
+  const testimonials = usePortfolioContent('testimonials', fallbackTestimonials)
   const [currentIndex, setCurrentIndex] = useState(0)
   const scrollContainerRef = useRef(null)
 
@@ -20,6 +22,8 @@ const Testimonials = () => {
     const nextIndex = (currentIndex + direction + testimonials.length) % testimonials.length
     scrollToIndex(nextIndex)
   }
+
+  if (!testimonials.length) return null
 
   return (
     <section id="testimonials" className="relative overflow-hidden bg-black py-20">
@@ -52,7 +56,7 @@ const Testimonials = () => {
                     <div className="mx-auto flex max-w-4xl flex-col items-stretch gap-6 md:flex-row">
                       <div className="relative h-72 w-full shrink-0 overflow-hidden rounded-2xl bg-white/5 md:w-1/3">
                         {testimonial.image ? (
-                          <img src={testimonial.image} alt={testimonial.name} className="h-full w-full object-cover" />
+                          <img src={testimonial.image} alt={testimonial.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center text-5xl font-semibold text-primary" aria-label={`${testimonial.name} portrait unavailable`}>
                             {testimonial.name.split(' ').map((part) => part[0]).join('')}

@@ -1,10 +1,12 @@
-import { services } from '../../datas/services'
+import { services as fallbackServices } from '../../datas/services'
+import usePortfolioContent from '../../hooks/usePortfolioContent'
 import { Code2, Database, Layers, Layout, Server, Smartphone, Wrench, Zap } from 'lucide-react'
 import FadeIn from '../animations/FadeIn'
 
 const serviceIcons = { Code2, Database, Layers, Layout, Server, Smartphone, Zap }
 
 const Services = () => {
+    const services = usePortfolioContent('services', fallbackServices)
 
     return (
         <section id='services' className="relative py-20 bg-black overflow-hidden">

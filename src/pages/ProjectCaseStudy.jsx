@@ -1,18 +1,20 @@
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { FaGithub } from 'react-icons/fa'
-import { projects } from '../datas/projects'
+import { projects as fallbackProjects } from '../datas/projects'
+import usePortfolioContent from '../hooks/usePortfolioContent'
 import NotFound from './NotFound'
 
 const sections = [
   { key: 'problem', title: 'The problem' },
-  { key: 'contribution', title: 'My contribution' },
-  { key: 'technicalChoices', title: 'Technical choices' },
-  { key: 'outcome', title: 'What it delivers' },
+  { key: 'contribution', title: 'What I built' },
+  { key: 'technicalChoices', title: 'Tools and approach' },
+  { key: 'outcome', title: 'Result' },
 ]
 
 const ProjectCaseStudy = () => {
   const { slug } = useParams()
+  const projects = usePortfolioContent('projects', fallbackProjects)
   const project = projects.find((item) => item.slug === slug)
 
   if (!project) return <NotFound />
@@ -27,13 +29,13 @@ const ProjectCaseStudy = () => {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to projects
         </Link>
 
-        <header className="mb-10 grid gap-8 lg:grid-cols-2 lg:items-center">
+        <header className="mb-12 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <p className="mb-4 inline-flex rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-sm text-primary">
               {project.category}
             </p>
             <h1 className="mb-5 text-4xl font-semibold sm:text-5xl">{project.title}</h1>
-            <p className="text-lg leading-relaxed text-white/65">{project.description}</p>
+            <p className="text-lg leading-relaxed text-white/75">{project.description}</p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               {project.demoUrl && (
@@ -59,15 +61,21 @@ const ProjectCaseStudy = () => {
             </div>
           </div>
 
-          <img
-            src={project.image}
-            alt={`${project.title} screenshot`}
-            className="max-h-[420px] w-full rounded-2xl border border-white/10 object-cover"
-          />
+          <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 shadow-2xl shadow-primary/5">
+            <img
+              src={project.image}
+              alt={`${project.title} application screenshot`}
+              className="aspect-video w-full rounded-xl object-contain"
+              fetchPriority="high"
+            />
+            <figcaption className="px-3 pb-2 pt-3 text-sm text-white/60">
+              {project.title} — project preview
+            </figcaption>
+          </figure>
         </header>
 
-        <section className="mb-10 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
-          <h2 className="mb-4 text-xl font-semibold">Technologies</h2>
+        <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+          <h2 className="mb-4 text-xl font-semibold">Tools used</h2>
           <ul className="flex flex-wrap gap-2">
             {project.technologies.map((technology) => (
               <li key={technology} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm text-primary">
@@ -81,7 +89,7 @@ const ProjectCaseStudy = () => {
           {sections.map(({ key, title }) => (
             <section key={key} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
               <h2 className="mb-3 text-xl font-semibold text-primary">{title}</h2>
-              <p className="leading-relaxed text-white/70">{project.caseStudy[key]}</p>
+              <p className="leading-relaxed text-white/75">{project.caseStudy[key]}</p>
             </section>
           ))}
         </div>

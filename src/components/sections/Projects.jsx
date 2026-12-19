@@ -6,14 +6,18 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import React, { useState, useRef, useEffect } from "react";
-import { projects, categories } from "../../datas/projects";
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import { projects as fallbackProjects } from "../../datas/projects";
+import usePortfolioContent from "../../hooks/usePortfolioContent";
 import FadeIn from "../animations/FadeIn";
 import ProjectCard from "../ui/ProjectCard";
 import { getScrollBehavior } from '../../utils/motion'
 
 const Projects = () => {
+  const projects = usePortfolioContent('projects', fallbackProjects);
   const [activeCategory, setActiveCategory] = useState("All");
+  const categories = useMemo(() => ['All', ...new Set(projects.flatMap((project) => project.categories?.length ? project.categories : project.category ? [project.category] : []))], [projects]);
+  const selectedCategory = categories.includes(activeCategory) ? activeCategory : 'All';
   const [currentIndex, setCurrentIndex] = useState(0);
   const [visibleCardCount, setVisibleCardCount] = useState(1);
   const scrollContainerRef = useRef(null);
@@ -35,9 +39,9 @@ const Projects = () => {
   }, [activeCategory]);
 
   const filteredProjects =
-    activeCategory === "All"
+    selectedCategory === "All"
       ? projects
-      : projects.filter((project) => project.category === activeCategory);
+      : projects.filter((project) => (project.categories?.length ? project.categories : [project.category]).includes(selectedCategory));
 
   const handleCategoryChange = (category) => {
     setActiveCategory(category);
@@ -108,21 +112,21 @@ const Projects = () => {
               <button
                 key={category}
                 onClick={() => handleCategoryChange(category)}
-                aria-pressed={activeCategory === category}
-                className={`group relative px-6 py-3 rounded-full font-medium transition-all duration-300 ${activeCategory === category ? "text-white" : "text-white/60 hover:text-white"}`}
+                aria-pressed={selectedCategory === category}
+                className={`group relative px-6 py-3 rounded-full font-medium transition-all duration-300 ${selectedCategory === category ? "text-white" : "text-white/60 hover:text-white"}`}
               >
                 <div
-                  className={`absolute inset-0 rounded-full transition-all duration-300 ${activeCategory === category ? "bg-primary/10 opacity-100" : "bg-white/5 border-white/10 group-hover:bg-white/10"}`}
+                  className={`absolute inset-0 rounded-full transition-all duration-300 ${selectedCategory === category ? "bg-primary/10 opacity-100" : "bg-white/5 border-white/10 group-hover:bg-white/10"}`}
                 />
 
                 <div className="relative flex items-center gap-2">
-                  {React.createElement(categoryIcons[category], {
+                  {React.createElement(categoryIcons[category] || Briefcase, {
                     className: "w-4 h-4",
                   })}
                   <span className="text-sm">{category}</span>
                 </div>
 
-                {activeCategory === category && (
+                {selectedCategory === category && (
                   <div className="absolute inset-0 bg-primary rounded-full blur-xl opacity-50 -z-10" />
                 )}
               </button>

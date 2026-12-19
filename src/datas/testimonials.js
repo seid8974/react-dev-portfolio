@@ -4,7 +4,7 @@ export const testimonials = [
     name: 'Sarah Mitchell',
     role: 'CTO',
     company: 'TechStart Inc.',
-    image: '/images/testimonials/person1.jpg',
+    image: '/images/optimized/person1.jpg',
     quote: 'Outstanding work on our React application. Seid delivered a high-performance, scalable solution.',
   },
   {
@@ -12,7 +12,7 @@ export const testimonials = [
     name: 'Michael Chen',
     role: 'Product Manager',
     company: 'Digital Innovations',
-    image: '/images/testimonials/person2.jpg',
+    image: '/images/optimized/person2.jpg',
     quote: 'Working with Seid was a game-changer for our project. The UI components were beautifully designed.',
   },
   {
@@ -20,7 +20,7 @@ export const testimonials = [
     name: 'Emily Rodriguez',
     role: 'Founder',
     company: 'StartupHub',
-    image: '/images/testimonials/person3.jpg',
+    image: '/images/optimized/person3.jpg',
     quote: 'Seid transformed our vision into reality with a stunning, user-friendly interface.',
   },
   {

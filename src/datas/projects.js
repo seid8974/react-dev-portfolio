@@ -49,7 +49,7 @@ export const projects = [
     title: 'Chatify',
     description:
       'A real-time chat app with instant messaging, typing indicators, read receipts, image sharing, and customizable themes.',
-    image: '/images/projects/project4.png',
+    image: '/images/optimized/project4.jpg',
     category: 'Full Stack',
     technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'Socket.IO', 'Cloudinary'],
     githubUrl: 'https://github.com/seid8974/chatify',

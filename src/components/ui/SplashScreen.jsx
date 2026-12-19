@@ -6,21 +6,30 @@ const SplashScreen = ({ onComplete }) => {
     const [fadeOut, setFadeOut] = useState(false);
 
     useEffect(() => {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const started = performance.now();
+        let fadeTimer;
+        let completionTimer;
+        if (reducedMotion) {
+            completionTimer = setTimeout(onComplete, 0);
+            return () => clearTimeout(completionTimer);
+        }
         const interval = setInterval(() => {
-            setProgress(prev => {
-                if (prev >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        setFadeOut(true);
-                        setTimeout(onComplete, 500);
-                    }, 200);
-                    return 100;
-                }
-                return prev + 2;
-            });
+            const next = Math.min(100, Math.round((performance.now() - started) / 10));
+            setProgress(next);
+            if (next === 100) {
+                clearInterval(interval);
+                fadeTimer = setTimeout(() => {
+                    setFadeOut(true);
+                    completionTimer = setTimeout(onComplete, 500);
+                }, 200);
+            }
         }, 20);
-
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            clearTimeout(fadeTimer);
+            clearTimeout(completionTimer);
+        };
     }, [onComplete]);
 
     return (
