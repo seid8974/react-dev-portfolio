@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { supabase } from '../auth/supabase'
+import { MEDIA_BUCKET } from '../mediaStorage'
 import Button from './ui/Button'
 
 const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/ogg': 'ogg' }
 const MAX_VIDEO_SIZE = 20 * 1024 * 1024
-const VIDEO_BUCKET = import.meta.env.VITE_SUPABASE_VIDEO_BUCKET || 'portfolio-videos'
 
 export default function ProjectVideoUploader({ onUploaded }) {
   const inputRef = useRef(null)
@@ -31,10 +31,10 @@ export default function ProjectVideoUploader({ onUploaded }) {
     setUploading(true)
     setMessage('')
     try {
-      const path = `projects/${crypto.randomUUID()}.${VIDEO_TYPES[file.type]}`
-      const { data, error } = await supabase.storage.from(VIDEO_BUCKET).upload(path, file, { contentType: file.type })
+      const path = `projects/videos/${crypto.randomUUID()}.${VIDEO_TYPES[file.type]}`
+      const { data, error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type })
       if (error) throw error
-      const { data: video } = supabase.storage.from(VIDEO_BUCKET).getPublicUrl(data.path)
+      const { data: video } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(data.path)
       onUploaded(video.publicUrl)
       setMessage('Video uploaded. Save changes to publish it.')
     } catch (error) {

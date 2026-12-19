@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import { Check, Copy, ImagePlus, Upload } from 'lucide-react'
 import { supabase } from '../auth/supabase'
+import { LEGACY_IMAGE_BUCKET, MEDIA_BUCKET } from '../mediaStorage'
 import Button from './ui/Button'
 import Input from './ui/Input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/Card'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-const BUCKET = 'portfolio-images'
 
 export default function ProjectImageUploader({ onUploaded, purpose = 'project' }) {
   const inputRef = useRef(null)
@@ -38,22 +38,30 @@ export default function ProjectImageUploader({ onUploaded, purpose = 'project' }
 
     setUploading(true)
     const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'image'
-    const filePath = `${purpose === 'profile' ? 'profiles' : 'projects'}/${crypto.randomUUID()}.${extension}`
-    const { data, error } = await supabase.storage.from(BUCKET).upload(filePath, file, {
+    const filePath = `${purpose === 'profile' ? 'profiles' : 'projects/images'}/${crypto.randomUUID()}.${extension}`
+    const options = {
       cacheControl: '3600',
       contentType: file.type,
       upsert: false,
-    })
+    }
+    let bucket = MEDIA_BUCKET
+    let result = await supabase.storage.from(bucket).upload(filePath, file, options)
+    // Keep existing image uploads working until the shared bucket is available.
+    if (result.error?.message?.toLowerCase().includes('bucket not found') && bucket !== LEGACY_IMAGE_BUCKET) {
+      bucket = LEGACY_IMAGE_BUCKET
+      result = await supabase.storage.from(bucket).upload(filePath, file, options)
+    }
+    const { data, error } = result
     setUploading(false)
 
     if (error) {
       setMessage(error.message.includes('Bucket not found')
-        ? 'The portfolio-images bucket is not set up yet. Apply the Supabase SQL setup first.'
+        ? 'Media storage is not available yet.'
         : `Upload failed: ${error.message}`)
       return
     }
 
-    const { data: publicData } = supabase.storage.from(BUCKET).getPublicUrl(data.path)
+    const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(data.path)
     setImageUrl(publicData.publicUrl)
     setMessage(onUploaded ? `Image uploaded and added to ${purpose === 'profile' ? 'your profile draft' : 'this project'}. Save changes to keep it.` : 'Image uploaded. Copy its URL to use it in a project.')
     onUploaded?.(publicData.publicUrl)
