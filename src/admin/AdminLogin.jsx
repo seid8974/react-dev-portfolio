@@ -1,21 +1,22 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LayoutDashboard, LockKeyhole, Mail, Moon, Sparkles, Sun } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAdminAuth } from "./auth/useAdminAuth";
 import Button from "./components/ui/Button";
-import Input from "./components/ui/Input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./components/ui/Card";
 
 const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try { return window.localStorage.getItem("admin-dashboard-theme") === "light" ? "light" : "dark"; }
+    catch { return "dark"; }
+  });
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try { window.localStorage.setItem("admin-dashboard-theme", next); } catch { /* Keep the current view usable. */ }
+  };
   const { signIn, isConfigured, isAdmin } = useAdminAuth();
   const navigate = useNavigate();
 
@@ -34,74 +35,83 @@ const AdminLogin = () => {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#090a09] px-4 py-12 text-white">
+    <main className={`admin-login ${theme === "light" ? "admin-login-light" : ""} relative flex min-h-svh items-center justify-center overflow-hidden px-4 pb-10 pt-24 sm:px-6`}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]"
+        className="login-glow pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full blur-[120px]"
       />
-      <Link
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-4 sm:px-7">
+        <Link
         to="/"
-        className="absolute left-5 top-5 inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-white"
+        className="login-muted inline-flex items-center gap-2 text-sm transition hover:underline"
       >
         <ArrowLeft size={16} aria-hidden="true" /> Back to portfolio
-      </Link>
+        </Link>
+        <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} className="login-theme-button inline-flex size-10 items-center justify-center rounded-xl border transition focus-visible:outline-2 focus-visible:outline-offset-2">
+          {theme === "dark" ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+        </button>
+      </div>
 
-      <div className="relative w-full max-w-md">
-        <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+      <div className="relative w-full max-w-[480px]">
+        <div className="mb-8 text-center">
+          <div className="login-mark mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border">
             <LockKeyhole size={22} aria-hidden="true" />
           </div>
-          <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="login-accent mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em]">
             <Sparkles size={14} aria-hidden="true" /> Seid portfolio
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Welcome back
           </h1>
-          <p className="mt-2 text-sm text-white/55">
+          <p className="login-muted mt-3 text-sm sm:text-base">
             Sign in to manage your portfolio content.
           </p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Admin sign in</CardTitle>
-            <CardDescription>
+        <section className="login-card rounded-2xl border p-5 sm:p-7">
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold tracking-tight">Admin sign in</h2>
+            <p className="login-muted mt-1 text-sm">
               Use your administrator account to continue.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form className="space-y-4" onSubmit={handleSubmit}>
+            </p>
+          </div>
+            <form className="space-y-5" onSubmit={handleSubmit}>
               <div className="space-y-2">
                 <label
                   htmlFor="admin-email"
-                  className="text-sm font-medium text-white/80"
+                  className="text-sm font-medium"
                 >
                   Email
                 </label>
-                <Input
+                <div className="relative">
+                <Mail size={17} className="login-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
                   id="admin-email"
                   name="email"
                   type="email"
                   autoComplete="username"
                   placeholder="you@example.com"
+                  className="login-input h-11 w-full rounded-xl border pl-10 pr-3 text-sm"
                   required
                 />
+                </div>
               </div>
               <div className="space-y-2">
                 <label
                   htmlFor="admin-password"
-                  className="text-sm font-medium text-white/80"
+                  className="text-sm font-medium"
                 >
                   Password
                 </label>
                 <div className="relative">
-                  <Input
+                  <LockKeyhole size={17} className="login-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  <input
                     id="admin-password"
                     name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
-                    className="pr-11"
+                    className="login-input h-11 w-full rounded-xl border pl-10 pr-11 text-sm"
                     required
                   />
                   <button
@@ -110,7 +120,7 @@ const AdminLogin = () => {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute inset-y-0 right-3 text-white/45 hover:text-white"
+                    className="login-muted absolute inset-y-0 right-3"
                   >
                     {showPassword ? (
                       <EyeOff size={17} aria-hidden="true" />
@@ -133,20 +143,22 @@ const AdminLogin = () => {
                   Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to .env.local, then restart the dev server.
                 </p>
               )}
-              <Button type="submit" className="w-full" disabled={!isConfigured || submitting}>
+              <Button type="submit" className="login-submit h-11 w-full rounded-xl" disabled={!isConfigured || submitting}>
                 {submitting ? "Signing in…" : "Sign in"}
               </Button>
             </form>
-            <div className="my-5 border-t border-white/10" />
+            <div className="login-divider my-5 flex items-center gap-3" aria-hidden="true">
+              <span className="flex-1 border-t" /><span className="login-muted text-xs">or</span><span className="flex-1 border-t" />
+            </div>
             <Link
               to="/admin/demo"
-              className="block text-center text-sm text-white/60 underline-offset-4 hover:text-primary hover:underline"
+              className="login-preview inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors"
             >
-              Preview the dashboard demo
+              <LayoutDashboard size={17} aria-hidden="true" /> Preview dashboard
             </Link>
-          </CardContent>
-        </Card>
-        <p className="mt-5 text-center text-xs text-white/45">
+            <p className="login-muted mt-2 text-center text-xs">Explore the dashboard in read-only mode.</p>
+        </section>
+        <p className="login-muted mt-5 text-center text-xs">
           Admin access is restricted to accounts approved in Supabase.
         </p>
       </div>

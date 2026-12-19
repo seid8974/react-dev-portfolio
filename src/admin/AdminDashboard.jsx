@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronsUpDown, ExternalLink, Eye, FolderKanban, LayoutDashboard, LogIn, LogOut, MessageSquareQuote, Moon, PanelLeft, Pencil, Plus, Search, Settings2, Sparkles, Sun, Trash2, Wrench, X } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronsUpDown, ExternalLink, Eye, FolderKanban, LayoutDashboard, LoaderCircle, LogIn, LogOut, MessageSquareQuote, Moon, PanelLeft, Pencil, Plus, Search, Settings2, Sparkles, Sun, Trash2, Wrench, X } from 'lucide-react'
 import { projects } from '../datas/projects'
 import { skills } from '../datas/skills'
 import { services } from '../datas/services'
@@ -64,6 +64,7 @@ const AdminDashboard = () => {
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState('')
   const [content, setContent] = useState(initialContent)
+  const [contentLoading, setContentLoading] = useState(() => !isDemo && Boolean(user?.id))
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
@@ -143,6 +144,8 @@ const AdminDashboard = () => {
         if (active) setContent(loaded)
       } catch (error) {
         if (active) setNotice(`Could not load portfolio content: ${error.message}`)
+      } finally {
+        if (active) setContentLoading(false)
       }
     }
     void load()
@@ -167,14 +170,14 @@ const AdminDashboard = () => {
     }
   }
 
-  const startNewItem = () => {
+  const startNewItem = (type = section) => {
     const defaults = {
       projects: { id: crypto.randomUUID(), title: '', slug: '', category: '', categories: [], description: '', image: '', technologies: [], demoUrl: '', githubUrl: '', caseStudy: { problem: '', contribution: '', technicalChoices: '', outcome: '' } },
       skills: { id: crypto.randomUUID(), name: '', category: 'Tools & Others', icon: 'Code2', level: 'Intermediate', experience: '' },
       services: { id: crypto.randomUUID(), icon: 'Code2', title: '', description: '' },
       testimonials: { id: crypto.randomUUID(), name: '', role: '', company: '', image: '', quote: '' },
     }
-    setEditing({ type: section, item: defaults[section], isNew: true })
+    setEditing({ type, item: defaults[type], isNew: true })
   }
 
   const saveItem = async (type, item) => {
@@ -327,10 +330,11 @@ const AdminDashboard = () => {
               <h1 className="text-3xl font-semibold tracking-tight">{section === 'overview' ? 'Good to see you, Seid' : section === 'settings' ? 'Settings' : `Manage ${selectedSection?.label.toLowerCase()}`}</h1>
               <p className="mt-2 text-sm text-white/50">{section === 'settings' ? 'Manage your profile and dashboard preferences.' : 'Review your portfolio content and keep it up to date.'}</p>
             </div>
-            {selectedSection && section !== 'overview' && <Button onClick={isDemo ? requestBackend : startNewItem}><Plus size={16} aria-hidden="true" /> Add {selectedSection.label.slice(0, -1)}</Button>}
+            {selectedSection && section !== 'overview' && <Button onClick={isDemo ? requestBackend : () => startNewItem()}><Plus size={16} aria-hidden="true" /> Add {selectedSection.label.slice(0, -1)}</Button>}
           </div>
 
           {notice && <p role="status" className="rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-amber-100">{notice}</p>}
+          {contentLoading && <p role="status" className="flex items-center gap-2 text-sm text-white/60"><LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> Loading portfolio content…</p>}
 
           {section === 'settings' ? <DashboardSettings profile={profile} email={user?.email} theme={theme} sidebarCollapsed={sidebarCollapsed} onSave={saveSettings} onDirtyChange={setSettingsDirty} /> : section === 'overview' ? (
             <>
@@ -357,7 +361,7 @@ const AdminDashboard = () => {
                 <Card>
                   <CardHeader><CardTitle>Quick actions</CardTitle><CardDescription>Common portfolio updates</CardDescription></CardHeader>
                   <CardContent className="grid gap-2">
-                    {[['Add a project', 'projects', FolderKanban], ['Update your skills', 'skills', Sparkles], ['Edit services', 'services', Wrench]].map(([label, target, Icon]) => <button key={target} onClick={() => setSection(target)} className="flex items-center gap-3 rounded-lg border border-white/10 p-3 text-left text-sm hover:border-primary/30 hover:bg-primary/5"><Icon size={17} className="text-primary" aria-hidden="true" />{label}<ArrowDownRight size={15} className="ml-auto text-white/35" aria-hidden="true" /></button>)}
+                    {[['Add a project', 'projects', FolderKanban], ['Update your skills', 'skills', Sparkles], ['Edit services', 'services', Wrench]].map(([label, target, Icon]) => <button key={target} onClick={() => { setSection(target); if (target === 'projects') { if (isDemo) requestBackend(); else startNewItem('projects') } }} className="flex items-center gap-3 rounded-lg border border-white/10 p-3 text-left text-sm hover:border-primary/30 hover:bg-primary/5"><Icon size={17} className="text-primary" aria-hidden="true" />{label}<ArrowDownRight size={15} className="ml-auto text-white/35" aria-hidden="true" /></button>)}
                   </CardContent>
                 </Card>
               </div>

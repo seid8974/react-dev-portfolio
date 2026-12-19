@@ -54,6 +54,61 @@
 }
 
 /* Admin dashboard light theme overrides */
+.admin-login {
+  --login-bg: #0b1018;
+  --login-card: #121a25;
+  --login-input: #0e1520;
+  --login-border: #293648;
+  --login-text: #f1f5f9;
+  --login-muted: #a4b2c5;
+  --login-accent: #60a5fa;
+  background: var(--login-bg);
+  color: var(--login-text);
+  color-scheme: dark;
+}
+
+.admin-login-light {
+  --login-bg: #f1f5f9;
+  --login-card: #ffffff;
+  --login-input: #ffffff;
+  --login-border: #cbd5e1;
+  --login-text: #0f172a;
+  --login-muted: #475569;
+  --login-accent: #1d4ed8;
+  color-scheme: light;
+}
+
+.admin-login .login-glow { background: #3b82f6; opacity: 0.18; }
+.admin-login .login-muted { color: var(--login-muted); }
+.admin-login .login-accent { color: var(--login-accent); }
+.admin-login .login-card {
+  background: var(--login-card);
+  border-color: var(--login-border);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.12);
+}
+.admin-login .login-mark,
+.admin-login .login-theme-button {
+  color: var(--login-accent);
+  border-color: var(--login-border);
+  background: var(--login-card);
+}
+.admin-login .login-input {
+  background: var(--login-input);
+  border-color: var(--login-border);
+  color: var(--login-text);
+}
+.admin-login .login-input::placeholder { color: var(--login-muted); }
+.admin-login :focus-visible { outline: 2px solid var(--login-accent); outline-offset: 2px; }
+.admin-login .login-submit { background: #60a5fa; color: #0b1525; }
+.admin-login .login-submit:hover { background: #93c5fd; }
+.admin-login .login-divider span:not(.login-muted) { border-color: var(--login-border); }
+.admin-login .login-preview {
+  color: var(--login-accent);
+  border-color: var(--login-border);
+  background: var(--login-card);
+}
+.admin-login .login-preview:hover { border-color: var(--login-accent); }
+
 .admin-dashboard-light {
   background-color: #f9fafc;
   color: #111827;
