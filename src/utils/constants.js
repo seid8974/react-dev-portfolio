@@ -31,11 +31,3 @@ export const PERSONAL_INFO = {
     ]
 };
 
-export const STATS = [
-    { value: '4+', label: 'Years Learning' },
-    { value: '15+', label: 'Projects Built' },
-    { value: '8+', label: 'Technologies' },
-];
-
-export const ABOUT_STATS = STATS;
-

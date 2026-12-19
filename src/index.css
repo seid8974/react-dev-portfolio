@@ -118,6 +118,17 @@
   --color-primary: #60a5fa;
 }
 
+.admin-dashboard :focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.admin-dashboard:not(.admin-dashboard-light) [class*="text-white/35"],
+.admin-dashboard:not(.admin-dashboard-light) [class*="text-white/40"],
+.admin-dashboard:not(.admin-dashboard-light) [class*="text-white/45"] {
+  color: #a5afbd;
+}
+
 .admin-dashboard-light > aside {
   background-color: #f1f4f9;
   border-color: #dce3ed;
@@ -199,9 +210,12 @@
 }
 
 .admin-dashboard-light nav button[aria-current="page"] {
-  background-color: #e2e7ef;
-  color: #0f172a;
+  background-color: #dbeafe;
+  color: #1e40af;
+  box-shadow: inset 3px 0 #2563eb;
 }
+
+.admin-dashboard-light :focus-visible { outline-color: #2563eb; }
 
 .admin-dashboard-light nav button:not([aria-current="page"]) {
   color: #475569;

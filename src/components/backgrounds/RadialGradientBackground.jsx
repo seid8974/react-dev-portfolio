@@ -68,7 +68,7 @@ const RadialGradientBackground = ({ variant = 'hero', gradients = [] }) => {
   };
 
   return (
-    <div className='absolute inset-0 overflow-hidden pointer-events-none'>
+    <div className={`absolute inset-0 overflow-hidden pointer-events-none ${variant === 'hero' ? 'opacity-40' : 'opacity-70'}`}>
       {activeGradients.map((gradient, index) => (
         <div
           key={index}

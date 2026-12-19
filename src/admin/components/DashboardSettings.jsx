@@ -3,6 +3,8 @@ import { Check, ChevronDown, Copy, Mail, Moon, Sun, UserRound } from 'lucide-rea
 import Button from './ui/Button'
 import Input from './ui/Input'
 import ProjectImageUploader from './ProjectImageUploader'
+import { defaultPortfolioStats, portfolioStatsFallback } from '../../datas/portfolioStats'
+import { initializePortfolioSection, loadPortfolioContent, savePortfolioItem } from '../../utils/portfolioContent'
 
 function ThemeDropdown({ value, onChange }) {
   const [open, setOpen] = useState(false)
@@ -52,7 +54,7 @@ function ProfileAvatar({ photo }) {
   </div>
 }
 
-export default function DashboardSettings({ profile, email, theme, sidebarCollapsed, onSave, onDirtyChange }) {
+export default function DashboardSettings({ profile, email, theme, sidebarCollapsed, onSave, onDirtyChange, isDemo }) {
   const [tab, setTab] = useState('Profile')
   const [draft, setDraft] = useState({ ...profile })
   const [themeChoice, setThemeChoice] = useState(null)
@@ -61,7 +63,21 @@ export default function DashboardSettings({ profile, email, theme, sidebarCollap
   const draftSidebar = sidebarChoice?.base === sidebarCollapsed ? sidebarChoice.value : sidebarCollapsed
   const [saved, setSaved] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
-  const dirty = JSON.stringify(draft) !== JSON.stringify(profile) || draftTheme !== theme || draftSidebar !== sidebarCollapsed
+  const [stats, setStats] = useState(defaultPortfolioStats)
+  const [statsDraft, setStatsDraft] = useState(defaultPortfolioStats)
+  const [statsStatus, setStatsStatus] = useState('')
+  const [statsSaving, setStatsSaving] = useState(false)
+  const dirty = JSON.stringify(draft) !== JSON.stringify(profile) || draftTheme !== theme || draftSidebar !== sidebarCollapsed || JSON.stringify(statsDraft) !== JSON.stringify(stats)
+  useEffect(() => {
+    let active = true
+    loadPortfolioContent('stats', portfolioStatsFallback).then((items) => {
+      if (!active) return
+      const value = { ...defaultPortfolioStats, ...(items[0] || {}) }
+      setStats(value)
+      setStatsDraft(value)
+    }).catch(() => { if (active) setStatsStatus('Could not load portfolio stats.') })
+    return () => { active = false }
+  }, [])
   useEffect(() => {
     onDirtyChange(dirty)
     const warn = (event) => { if (dirty) { event.preventDefault(); event.returnValue = '' } }
@@ -78,16 +94,39 @@ export default function DashboardSettings({ profile, email, theme, sidebarCollap
     }
   }
   const update = (key, value) => { setDraft((current) => ({ ...current, [key]: value })); setSaved(false) }
+  const submit = async (event) => {
+    event.preventDefault()
+    if (tab === 'Portfolio stats') {
+      if (isDemo) { setStatsStatus('Sign in to save portfolio stats.'); return }
+      setStatsSaving(true)
+      setStatsStatus('')
+      try {
+        await initializePortfolioSection('stats', portfolioStatsFallback)
+        const item = { id: 'overview', yearsLearning: statsDraft.yearsLearning.trim(), projectsBuilt: statsDraft.projectsBuilt.trim(), technologies: statsDraft.technologies.trim() }
+        await savePortfolioItem('stats', item)
+        setStats(item)
+        setStatsDraft(item)
+        setStatsStatus('Portfolio stats saved.')
+      } catch (error) {
+        setStatsStatus(`Could not save stats. ${error.message}`)
+      } finally { setStatsSaving(false) }
+      return
+    }
+    onSave({ ...draft, theme: draftTheme, sidebarCollapsed: draftSidebar })
+    setThemeChoice(null)
+    setSidebarChoice(null)
+    setSaved(true)
+  }
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2" aria-label="Settings sections">
-        {['Profile', 'Account', 'Appearance'].map((name) => <Button key={name} type="button" variant={tab === name ? 'primary' : 'secondary'} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</Button>)}
+        {['Profile', 'Account', 'Appearance', 'Portfolio stats'].map((name) => <Button key={name} type="button" variant={tab === name ? 'primary' : 'secondary'} aria-pressed={tab === name} onClick={() => { setTab(name); setSaved(false) }}>{name}</Button>)}
       </div>
       <section className="rounded-xl border border-white/10 bg-[#101111] p-5 sm:p-6">
         <h2 className="mb-4 text-xl font-semibold">{tab}</h2>
         {tab === 'Profile' && <p className="mb-4 text-sm text-white/60">Profile settings are saved in this browser on this device. Uploaded photos are stored in Supabase Storage. These settings do not update your public portfolio.</p>}
-        <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); onSave({ ...draft, theme: draftTheme, sidebarCollapsed: draftSidebar }); setThemeChoice(null); setSidebarChoice(null); setSaved(true) }}>
+        <form className="space-y-4" onSubmit={submit}>
           {tab === 'Profile' && <>
             {[['name', 'Full name'], ['jobTitle', 'Job title'], ['location', 'Location'], ['photo', 'Profile photo URL']].map(([key, label]) => <label key={key} className="grid gap-1.5 text-sm text-white/70"><span>{label}</span><Input value={draft[key] || ''} onChange={(event) => update(key, event.target.value)} /></label>)}
             <ProjectImageUploader purpose="profile" onUploaded={(url) => update('photo', url)} />
@@ -111,7 +150,12 @@ export default function DashboardSettings({ profile, email, theme, sidebarCollap
             <ThemeDropdown value={draftTheme} onChange={(value) => { setThemeChoice({ base: theme, value }); setSaved(false) }} />
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draftSidebar} onChange={(event) => { setSidebarChoice({ base: sidebarCollapsed, value: event.target.checked }); setSaved(false) }} /> Start with sidebar collapsed</label>
           </>}
-          {tab !== 'Account' && <div className="flex items-center gap-3"><Button type="submit">Save changes</Button><Button type="button" variant="secondary" onClick={() => { setDraft({ ...profile }); setThemeChoice(null); setSidebarChoice(null); setSaved(false) }}>Cancel</Button>{saved && <span role="status" className="text-sm">Saved on this device.</span>}</div>}
+          {tab === 'Portfolio stats' && <>
+            <p className="text-sm text-white/70">Edit the three statistics shown on your public portfolio. Leave project and technology counts blank to calculate them from your projects.</p>
+            {[[ 'yearsLearning', 'Years Learning', 'e.g. 4+' ], [ 'projectsBuilt', 'Projects Built', 'Automatic' ], [ 'technologies', 'Technologies', 'Automatic' ]].map(([key, label, placeholder]) => <label key={key} className="grid gap-1.5 text-sm text-white/70">{label}<Input value={statsDraft[key] || ''} placeholder={placeholder} onChange={(event) => { setStatsDraft((current) => ({ ...current, [key]: event.target.value })); setStatsStatus('') }} /></label>)}
+            {statsStatus && <p role="status" className="text-sm">{statsStatus}</p>}
+          </>}
+          {tab !== 'Account' && <div className="flex items-center gap-3"><Button type="submit" disabled={tab === 'Portfolio stats' && statsSaving}>Save changes</Button><Button type="button" variant="secondary" onClick={() => { if (tab === 'Portfolio stats') { setStatsDraft(stats); setStatsStatus('') } else { setDraft({ ...profile }); setThemeChoice(null); setSidebarChoice(null); setSaved(false) } }}>Cancel</Button>{saved && tab !== 'Portfolio stats' && <span role="status" className="text-sm">Saved on this device.</span>}</div>}
         </form>
       </section>
     </div>

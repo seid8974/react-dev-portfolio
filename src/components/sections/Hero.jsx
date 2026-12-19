@@ -2,10 +2,10 @@ import { Star, ChevronDown } from 'lucide-react'
 import { SiReact, SiNextdotjs, SiNodedotjs, SiTailwindcss, SiMongodb } from 'react-icons/si'
 import FadeIn from '../animations/FadeIn'
 import RadialGradientBackground from '../backgrounds/RadialGradientBackground'
-import { PERSONAL_INFO, STATS } from '../../utils/constants'
+import { PERSONAL_INFO } from '../../utils/constants'
 import { scrollToSection } from '../../hooks/useScrollSpy'
 
-const Hero = () => {
+const Hero = ({ stats }) => {
     return (
         <section id='home' className='relative min-h-screen flex items-center overflow-hidden bg-black'>
             <RadialGradientBackground variant="hero" />
@@ -19,7 +19,7 @@ const Hero = () => {
                             <div className='inline-flex items-center gap-2.5 px-[18px] py-[11px] mb-8 bg-gradient-to-r from-primary/10 via-primary/15 to-primary/20 border border-primary/20 rounded-full'>
                                 <Star className='w-4 h-4 text-white fill-white' />
                                 <span className='text-xs md:text-sm text-white tracking-[1.2px]'>
-                                    {PERSONAL_INFO.title} | Based in {PERSONAL_INFO.location}
+                                    {PERSONAL_INFO.title} | {PERSONAL_INFO.location}
                                 </span>
                             </div>
                         </FadeIn>
@@ -48,9 +48,9 @@ const Hero = () => {
                         </FadeIn>
 
                         <FadeIn delay={400}>
-                            <div className='grid grid-cols-2 md:grid-cols-4 gap-10 max-w-full'>
-                                {STATS.map((stat, index) => (
-                                    <div className='text-left border-r border-white/50 pr-10 last:border-r-0' key={index}>
+                            <div className='grid grid-cols-3 gap-4 sm:gap-8 max-w-lg'>
+                                {stats.map((stat) => (
+                                    <div className='text-left border-l-2 border-primary pl-3' key={stat.label}>
                                         <div className='text-2xl font-normal text-primary mb-[8px] font-mono'>
                                             {stat.value}
                                         </div>

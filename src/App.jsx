@@ -14,18 +14,21 @@ import SplashScreen from './components/ui/SplashScreen'
 import NotFound from './pages/NotFound'
 import ThankYou from './pages/ThankYou'
 import ProjectCaseStudy from './pages/ProjectCaseStudy'
+import usePortfolioStats from './hooks/usePortfolioStats'
 
 const AdminRoutes = lazy(() => import('./admin/AdminRoutes'))
 
-const Home = () => (
+const Home = () => {
+  const stats = usePortfolioStats()
+  return (
   <>
     <a href="#main-content" className="sr-only z-[2000] bg-primary px-4 py-3 text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
       Skip to content
     </a>
     <Navbar />
     <main id="main-content" tabIndex={-1}>
-      <Hero />
-      <About />
+      <Hero stats={stats} />
+      <About stats={stats} />
       <Skills />
       <Projects />
       <Services />
@@ -35,7 +38,8 @@ const Home = () => (
     <Footer />
     <ScrollToTop />
   </>
-)
+  )
+}
 
 const App = () => {
   const [loading, setLoading] = useState(true);

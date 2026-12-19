@@ -172,7 +172,7 @@ const AdminDashboard = () => {
 
   const startNewItem = (type = section) => {
     const defaults = {
-      projects: { id: crypto.randomUUID(), title: '', slug: '', category: '', categories: [], description: '', image: '', technologies: [], demoUrl: '', githubUrl: '', caseStudy: { problem: '', contribution: '', technicalChoices: '', outcome: '' } },
+      projects: { id: crypto.randomUUID(), title: '', slug: '', category: '', categories: [], description: '', image: '', technologies: [], demoVideoUrl: '', demoUrl: '', githubUrl: '', caseStudy: { problem: '', contribution: '', technicalChoices: '', outcome: '' } },
       skills: { id: crypto.randomUUID(), name: '', category: 'Tools & Others', icon: 'Code2', level: 'Intermediate', experience: '' },
       services: { id: crypto.randomUUID(), icon: 'Code2', title: '', description: '' },
       testimonials: { id: crypto.randomUUID(), name: '', role: '', company: '', image: '', quote: '' },
@@ -336,7 +336,7 @@ const AdminDashboard = () => {
           {notice && <p role="status" className="rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-amber-100">{notice}</p>}
           {contentLoading && <p role="status" className="flex items-center gap-2 text-sm text-white/60"><LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> Loading portfolio content…</p>}
 
-          {section === 'settings' ? <DashboardSettings profile={profile} email={user?.email} theme={theme} sidebarCollapsed={sidebarCollapsed} onSave={saveSettings} onDirtyChange={setSettingsDirty} /> : section === 'overview' ? (
+          {section === 'settings' ? <DashboardSettings profile={profile} email={user?.email} theme={theme} sidebarCollapsed={sidebarCollapsed} onSave={saveSettings} onDirtyChange={setSettingsDirty} isDemo={isDemo} /> : section === 'overview' ? (
             <>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard label="Projects" value={content.projects.length} icon={FolderKanban} note="Portfolio projects" />
@@ -369,12 +369,12 @@ const AdminDashboard = () => {
           ) : (
             <Card>
               <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div><CardTitle>{selectedSection?.label}</CardTitle><CardDescription className="mt-1">{entries.length} items · Saved in Supabase</CardDescription></div>
+                <div><CardTitle>{selectedSection?.label}</CardTitle><CardDescription className="mt-1">{entries.length} items · {isDemo ? 'Local preview data' : 'Saved in Supabase'}</CardDescription></div>
                 <div className="relative w-full sm:w-72"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/35" aria-hidden="true" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${selectedSection?.label.toLowerCase()}...`} className="pl-9" /></div>
               </CardHeader>
               <CardContent className="space-y-2">
                 {entries.map((item) => <div key={item.id} className="flex items-center gap-3 rounded-lg border border-white/5 p-3">
-                  {section === 'projects' && <img src={item.image} alt="" loading="lazy" className="size-12 rounded-md object-cover" />}
+                  {section === 'projects' && item.image && <img src={item.image} alt="" loading="lazy" className="size-12 rounded-md object-cover" />}
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{getTitle(section, item)}</p><p className="mt-1 line-clamp-2 text-xs text-white/45">{getDescription(section, item)}</p></div>
                   {!isDemo && <Button variant="secondary" className="shrink-0" onClick={() => setEditing({ type: section, item, isNew: false })}><Pencil size={14} aria-hidden="true" /> Edit</Button>}
                   {isDemo ? <Button variant="secondary" className="shrink-0" onClick={requestBackend}><Eye size={14} aria-hidden="true" /> Preview</Button> : <Button variant="ghost" aria-label={`Delete ${getTitle(section, item)}`} className="shrink-0 text-red-400" onClick={() => removeItem(section, item)}><Trash2 size={15} aria-hidden="true" /></Button>}

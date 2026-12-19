@@ -1,9 +1,12 @@
 import { ArrowLeft, ExternalLink } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { FaGithub } from 'react-icons/fa'
 import { projects as fallbackProjects } from '../datas/projects'
 import usePortfolioContent from '../hooks/usePortfolioContent'
 import NotFound from './NotFound'
+import ProjectVideo from '../components/ui/ProjectVideo'
+import { getProjectPreview } from '../utils/projectPreview'
 
 const sections = [
   { key: 'problem', title: 'The problem' },
@@ -14,10 +17,16 @@ const sections = [
 
 const ProjectCaseStudy = () => {
   const { slug } = useParams()
+  const { hash } = useLocation()
   const projects = usePortfolioContent('projects', fallbackProjects)
   const project = projects.find((item) => item.slug === slug)
 
+  useEffect(() => {
+    if (hash === '#demo-video' && project) document.getElementById('demo-video')?.scrollIntoView()
+  }, [hash, project])
+
   if (!project) return <NotFound />
+  const preview = getProjectPreview(project)
 
   return (
     <main className="min-h-screen bg-black px-4 py-12 text-white sm:px-6 lg:px-8">
@@ -29,7 +38,7 @@ const ProjectCaseStudy = () => {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to projects
         </Link>
 
-        <header className="mb-12 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <header className={`mb-12 grid gap-8 ${preview.image ? 'lg:grid-cols-[0.9fr_1.1fr] lg:items-center' : ''}`}>
           <div>
             <p className="mb-4 inline-flex rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-sm text-primary">
               {project.category}
@@ -38,9 +47,9 @@ const ProjectCaseStudy = () => {
             <p className="text-lg leading-relaxed text-white/75">{project.description}</p>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              {project.demoUrl && (
+              {preview.live && (
                 <a
-                  href={project.demoUrl}
+                  href={preview.live}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-medium text-black transition hover:bg-primary/90"
@@ -61,9 +70,9 @@ const ProjectCaseStudy = () => {
             </div>
           </div>
 
-          <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 shadow-2xl shadow-primary/5">
+          {preview.image && <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 shadow-2xl shadow-primary/5">
             <img
-              src={project.image}
+              src={preview.image}
               alt={`${project.title} application screenshot`}
               className="aspect-video w-full rounded-xl object-contain"
               fetchPriority="high"
@@ -71,10 +80,12 @@ const ProjectCaseStudy = () => {
             <figcaption className="px-3 pb-2 pt-3 text-sm text-white/60">
               {project.title} — project preview
             </figcaption>
-          </figure>
+          </figure>}
         </header>
 
-        <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+        {preview.video && <ProjectVideo url={preview.video} title={project.title} />}
+
+        {!!project.technologies?.length && <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
           <h2 className="mb-4 text-xl font-semibold">Tools used</h2>
           <ul className="flex flex-wrap gap-2">
             {project.technologies.map((technology) => (
@@ -83,10 +94,10 @@ const ProjectCaseStudy = () => {
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
 
         <div className="grid gap-5 md:grid-cols-2">
-          {sections.map(({ key, title }) => (
+          {sections.filter(({ key }) => project.caseStudy?.[key]).map(({ key, title }) => (
             <section key={key} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
               <h2 className="mb-3 text-xl font-semibold text-primary">{title}</h2>
               <p className="leading-relaxed text-white/75">{project.caseStudy[key]}</p>

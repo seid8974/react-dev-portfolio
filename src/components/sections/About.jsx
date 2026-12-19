@@ -1,10 +1,10 @@
 import { Code2, Download, Sparkles } from 'lucide-react';
 import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiNodedotjs, SiMongodb } from 'react-icons/si';
-import { PERSONAL_INFO, ABOUT_STATS } from '../../utils/constants';
+import { PERSONAL_INFO } from '../../utils/constants';
 import FadeIn from '../animations/FadeIn';
 import RadialGradientBackground from '../backgrounds/RadialGradientBackground';
 
-const About = () => {
+const About = ({ stats }) => {
 
   const skills = [
     { name: 'React.js', icon: SiReact, color: '#61DAFB' },
@@ -56,8 +56,8 @@ const About = () => {
               </FadeIn>
 
               <FadeIn delay={300}>
-                <div className="grid grid-cols-3 gap-6">
-                  {ABOUT_STATS.map((stat, index) => (
+                <div className="grid grid-cols-3 gap-4 sm:gap-6">
+                  {stats.map((stat, index) => (
                     <div key={index} className='relative'>
                       <div className="absolute -left-4 top-0 h-full w-1 rounded-full bg-gradient-to-b from-primary via-primary/50 to-primary/20" />
                       <div className="mb-2 font-mono text-3xl font-normal text-white">{stat.value}</div>
