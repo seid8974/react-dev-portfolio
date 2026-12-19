@@ -67,17 +67,22 @@ export default function DashboardSettings({ profile, email, theme, sidebarCollap
   const [statsDraft, setStatsDraft] = useState(defaultPortfolioStats)
   const [statsStatus, setStatsStatus] = useState('')
   const [statsSaving, setStatsSaving] = useState(false)
+  const [statsLoaded, setStatsLoaded] = useState(isDemo)
+  const [statsLoadAttempt, setStatsLoadAttempt] = useState(0)
   const dirty = JSON.stringify(draft) !== JSON.stringify(profile) || draftTheme !== theme || draftSidebar !== sidebarCollapsed || JSON.stringify(statsDraft) !== JSON.stringify(stats)
   useEffect(() => {
+    if (isDemo) return undefined
     let active = true
     loadPortfolioContent('stats', portfolioStatsFallback).then((items) => {
       if (!active) return
       const value = { ...defaultPortfolioStats, ...(items[0] || {}) }
       setStats(value)
       setStatsDraft(value)
+      setStatsLoaded(true)
+      setStatsStatus('')
     }).catch(() => { if (active) setStatsStatus('Could not load portfolio stats.') })
     return () => { active = false }
-  }, [])
+  }, [isDemo, statsLoadAttempt])
   useEffect(() => {
     onDirtyChange(dirty)
     const warn = (event) => { if (dirty) { event.preventDefault(); event.returnValue = '' } }
@@ -98,6 +103,7 @@ export default function DashboardSettings({ profile, email, theme, sidebarCollap
     event.preventDefault()
     if (tab === 'Portfolio stats') {
       if (isDemo) { setStatsStatus('Sign in to save portfolio stats.'); return }
+      if (!statsLoaded) return
       setStatsSaving(true)
       setStatsStatus('')
       try {
@@ -152,10 +158,12 @@ export default function DashboardSettings({ profile, email, theme, sidebarCollap
           </>}
           {tab === 'Portfolio stats' && <>
             <p className="text-sm text-white/70">Edit the three statistics shown on your public portfolio. Leave project and technology counts blank to calculate them from your projects.</p>
+            {isDemo && <p className="text-sm text-white/60">Preview mode uses example values. Sign in to edit and save live stats.</p>}
+            {!isDemo && !statsLoaded && statsStatus && <Button type="button" variant="secondary" onClick={() => { setStatsStatus(''); setStatsLoadAttempt((attempt) => attempt + 1) }}>Retry loading</Button>}
             {[[ 'yearsLearning', 'Years Learning', 'e.g. 4+' ], [ 'projectsBuilt', 'Projects Built', 'Automatic' ], [ 'technologies', 'Technologies', 'Automatic' ]].map(([key, label, placeholder]) => <label key={key} className="grid gap-1.5 text-sm text-white/70">{label}<Input value={statsDraft[key] || ''} placeholder={placeholder} onChange={(event) => { setStatsDraft((current) => ({ ...current, [key]: event.target.value })); setStatsStatus('') }} /></label>)}
             {statsStatus && <p role="status" className="text-sm">{statsStatus}</p>}
           </>}
-          {tab !== 'Account' && <div className="flex items-center gap-3"><Button type="submit" disabled={tab === 'Portfolio stats' && statsSaving}>Save changes</Button><Button type="button" variant="secondary" onClick={() => { if (tab === 'Portfolio stats') { setStatsDraft(stats); setStatsStatus('') } else { setDraft({ ...profile }); setThemeChoice(null); setSidebarChoice(null); setSaved(false) } }}>Cancel</Button>{saved && tab !== 'Portfolio stats' && <span role="status" className="text-sm">Saved on this device.</span>}</div>}
+          {tab !== 'Account' && <div className="flex items-center gap-3"><Button type="submit" disabled={tab === 'Portfolio stats' && (statsSaving || !statsLoaded || isDemo)}>Save changes</Button><Button type="button" variant="secondary" onClick={() => { if (tab === 'Portfolio stats') { setStatsDraft(stats); setStatsStatus('') } else { setDraft({ ...profile }); setThemeChoice(null); setSidebarChoice(null); setSaved(false) } }}>Cancel</Button>{saved && tab !== 'Portfolio stats' && <span role="status" className="text-sm">Saved on this device.</span>}</div>}
         </form>
       </section>
     </div>

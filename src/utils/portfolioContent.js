@@ -1,32 +1,22 @@
 export const CONTENT_TYPES = ['projects', 'skills', 'services', 'testimonials']
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-
 async function getAdminSupabase() {
   const { supabase } = await import('../admin/auth/supabase')
   if (!supabase) throw new Error('Supabase is not configured.')
   return supabase
 }
 
-async function getPublicRows(path) {
-  if (!supabaseUrl || !supabasePublishableKey) return null
-  const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
-    headers: { apikey: supabasePublishableKey, Authorization: `Bearer ${supabasePublishableKey}` },
-  })
-  if (!response.ok) {
-    const detail = await response.text()
-    throw new Error(detail || `Supabase request failed (${response.status}).`)
-  }
-  return response.json()
-}
-
 export async function loadPortfolioContent(type, fallback = []) {
-  const section = await getPublicRows(`portfolio_content_sections?select=content_type&content_type=eq.${type}&limit=1`)
-  if (!section) return fallback
+  if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) return fallback
+  const supabase = await getAdminSupabase()
+  const { data: section, error: sectionError } = await supabase
+    .from('portfolio_content_sections').select('content_type').eq('content_type', type).limit(1)
+  if (sectionError) throw sectionError
   if (!section.length) return fallback
 
-  const data = await getPublicRows(`portfolio_content?select=id,payload,sort_order&content_type=eq.${type}&order=sort_order.asc`)
+  const { data, error } = await supabase
+    .from('portfolio_content').select('id,payload,sort_order').eq('content_type', type).order('sort_order', { ascending: true })
+  if (error) throw error
   return (data || []).map(({ id, payload, sort_order }) => ({ ...payload, id, _sortOrder: sort_order }))
 }
 
