@@ -62,6 +62,12 @@
   --login-text: #f1f5f9;
   --login-muted: #a4b2c5;
   --login-accent: #60a5fa;
+  --login-error-bg: #35191e;
+  --login-error-border: #71333d;
+  --login-error-text: #fda4af;
+  --login-notice-bg: #16283d;
+  --login-notice-border: #304e70;
+  --login-notice-text: #bfdbfe;
   background: var(--login-bg);
   color: var(--login-text);
   color-scheme: dark;
@@ -75,6 +81,12 @@
   --login-text: #0f172a;
   --login-muted: #475569;
   --login-accent: #1d4ed8;
+  --login-error-bg: #fff1f2;
+  --login-error-border: #fecdd3;
+  --login-error-text: #9f1239;
+  --login-notice-bg: #eff6ff;
+  --login-notice-border: #bfdbfe;
+  --login-notice-text: #1e40af;
   color-scheme: light;
 }
 
@@ -98,6 +110,16 @@
   color: var(--login-text);
 }
 .admin-login .login-input::placeholder { color: var(--login-muted); }
+.admin-login .login-error {
+  background: var(--login-error-bg);
+  border-color: var(--login-error-border);
+  color: var(--login-error-text);
+}
+.admin-login .login-notice {
+  background: var(--login-notice-bg);
+  border-color: var(--login-notice-border);
+  color: var(--login-notice-text);
+}
 .admin-login :focus-visible { outline: 2px solid var(--login-accent); outline-offset: 2px; }
 .admin-login .login-submit { background: #60a5fa; color: #0b1525; }
 .admin-login .login-submit:hover { background: #93c5fd; }

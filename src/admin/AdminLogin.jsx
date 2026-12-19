@@ -133,13 +133,13 @@ const AdminLogin = () => {
               {message && (
                 <p
                   role="alert"
-                  className="rounded-lg border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200"
+                  className="login-error rounded-lg border p-3 text-sm"
                 >
                   {message}
                 </p>
               )}
               {!isConfigured && (
-                <p role="status" className="rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-amber-100">
+                <p role="status" className="login-notice rounded-lg border p-3 text-sm">
                   Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to .env.local, then restart the dev server.
                 </p>
               )}
