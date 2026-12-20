@@ -1,15 +1,44 @@
 import { useEffect, useState } from 'react'
 import { loadPortfolioContent } from '../utils/portfolioContent'
 
+const REFRESH_INTERVAL_MS = 30_000
+
 export default function usePortfolioContent(type, fallback) {
   const [items, setItems] = useState(fallback)
 
   useEffect(() => {
     let active = true
-    loadPortfolioContent(type, fallback)
-      .then((content) => { if (active) setItems(content) })
-      .catch((error) => console.error(`Could not load ${type} from Supabase:`, error))
-    return () => { active = false }
+    let loading = false
+
+    const refresh = async () => {
+      if (loading) return
+      loading = true
+      try {
+        const content = await loadPortfolioContent(type, fallback)
+        if (active) {
+          setItems((current) => JSON.stringify(current) === JSON.stringify(content) ? current : content)
+        }
+      } catch (error) {
+        if (active) console.error(`Could not load ${type} from Supabase:`, error)
+      } finally {
+        loading = false
+      }
+    }
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+
+    refresh()
+    const interval = window.setInterval(refreshWhenVisible, REFRESH_INTERVAL_MS)
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+    }
   }, [type, fallback])
 
   return items
