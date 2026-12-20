@@ -73,6 +73,9 @@ export default function ContentEditor({ type, entry, isNew = false, onSave, onCa
               </label>
             </div>
           ))}
+          {type === 'testimonials' && <div className="sm:col-span-2">
+            <ProjectImageUploader purpose="testimonial" onUploaded={(url) => setField('image', url)} />
+          </div>}
           {type === 'projects' && <fieldset className="grid gap-4 rounded-xl border border-white/10 p-4 sm:col-span-2">
             <legend className="px-1 text-sm font-medium">Project preview</legend>
             <p className="text-sm text-white/60">Choose one preview. You can also leave it empty.</p>

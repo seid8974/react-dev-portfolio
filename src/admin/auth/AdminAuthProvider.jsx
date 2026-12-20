@@ -67,7 +67,7 @@ export function AdminAuthProvider({ children }) {
       await supabase.auth.signOut()
       return {
         error: new Error(membershipError
-          ? 'Admin access is not set up yet. Apply the Supabase SQL setup from supabase/migrations.'
+          ? `Could not verify admin access: ${membershipError.message}`
           : 'This account is not approved for admin access.'),
       }
     }

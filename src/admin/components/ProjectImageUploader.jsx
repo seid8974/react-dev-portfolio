@@ -38,7 +38,8 @@ export default function ProjectImageUploader({ onUploaded, purpose = 'project' }
 
     setUploading(true)
     const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'image'
-    const filePath = `${purpose === 'profile' ? 'profiles' : 'projects/images'}/${crypto.randomUUID()}.${extension}`
+    const folder = purpose === 'profile' ? 'profiles' : purpose === 'testimonial' ? 'testimonials' : 'projects/images'
+    const filePath = `${folder}/${crypto.randomUUID()}.${extension}`
     const options = {
       cacheControl: '3600',
       contentType: file.type,
@@ -63,7 +64,8 @@ export default function ProjectImageUploader({ onUploaded, purpose = 'project' }
 
     const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(data.path)
     setImageUrl(publicData.publicUrl)
-    setMessage(onUploaded ? `Image uploaded and added to ${purpose === 'profile' ? 'your profile draft' : 'this project'}. Save changes to keep it.` : 'Image uploaded. Copy its URL to use it in a project.')
+    const draft = purpose === 'profile' ? 'your profile draft' : purpose === 'testimonial' ? 'this testimonial' : 'this project'
+    setMessage(onUploaded ? `Image uploaded and added to ${draft}. Save changes to keep it.` : 'Image uploaded. Copy its URL to use it in a project.')
     onUploaded?.(publicData.publicUrl)
   }
 
@@ -80,7 +82,7 @@ export default function ProjectImageUploader({ onUploaded, purpose = 'project' }
     <Card>
       <CardHeader className="flex-row items-start gap-3">
         <div className="rounded-lg border border-primary/20 bg-primary/10 p-2 text-primary"><ImagePlus size={18} aria-hidden="true" /></div>
-        <div><CardTitle>{purpose === 'profile' ? 'Profile photo upload' : 'Project image upload'}</CardTitle><CardDescription className="mt-1">JPEG, PNG, WebP, or GIF · up to 5 MB</CardDescription></div>
+        <div><CardTitle>{purpose === 'profile' ? 'Profile photo upload' : purpose === 'testimonial' ? 'Testimonial photo upload' : 'Project image upload'}</CardTitle><CardDescription className="mt-1">JPEG, PNG, WebP, or GIF · up to 5 MB</CardDescription></div>
       </CardHeader>
       <CardContent className="space-y-3">
         <input ref={inputRef} className="sr-only" type="file" accept={ALLOWED_TYPES.join(',')} onChange={uploadImage} aria-label={`Choose a ${purpose} image`} />
