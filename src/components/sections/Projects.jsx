@@ -68,12 +68,13 @@ const Projects = () => {
 
   const nextSlide = () => {
     const maxIndex = Math.max(0, filteredProjects.length - visibleCardCount);
-    const newIndex = Math.min(currentIndex + 1, maxIndex);
+    const newIndex = currentIndex >= maxIndex ? 0 : currentIndex + 1;
     scrollToIndex(newIndex);
   };
 
   const prevSlide = () => {
-    const newIndex = Math.max(currentIndex - 1, 0);
+    const maxIndex = Math.max(0, filteredProjects.length - visibleCardCount);
+    const newIndex = currentIndex <= 0 ? maxIndex : currentIndex - 1;
     scrollToIndex(newIndex);
   };
 
@@ -162,7 +163,20 @@ const Projects = () => {
         </FadeIn>
 
         <FadeIn delay={200}>
-          <div className="relative" onMouseEnter={() => setInteractionPaused(true)} onMouseLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) setInteractionPaused(false); }} onFocusCapture={() => setInteractionPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setInteractionPaused(false); }} onTouchStart={() => setInteractionPaused(true)} onTouchEnd={() => setInteractionPaused(false)} onTouchCancel={() => setInteractionPaused(false)}>
+          <div className="relative" onMouseEnter={(event) => {
+            setInteractionPaused(true);
+            const hoveredCard = event.target.closest('[data-project-slide]');
+            const container = scrollContainerRef.current;
+            if (hoveredCard && container) {
+              const cardLeft = hoveredCard.offsetLeft;
+              const cardRight = cardLeft + hoveredCard.offsetWidth;
+              const viewLeft = container.scrollLeft;
+              const viewRight = viewLeft + container.clientWidth;
+              if (cardLeft < viewLeft || cardRight > viewRight) {
+                container.scrollTo({ left: Math.max(0, cardLeft - 12), behavior: getScrollBehavior() });
+              }
+            }
+          }} onMouseLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) setInteractionPaused(false); }} onFocusCapture={() => setInteractionPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setInteractionPaused(false); }} onTouchStart={() => setInteractionPaused(true)} onTouchEnd={() => setInteractionPaused(false)} onTouchCancel={() => setInteractionPaused(false)}>
             <div
               className="overflow-x-auto overscroll-x-contain hide-scrollbar scroll-auto"
               ref={scrollContainerRef}
@@ -204,7 +218,6 @@ const Projects = () => {
               <>
                 <button
                   onClick={prevSlide}
-                  disabled={currentIndex === 0}
                   className="flex absolute left-0 top-1/2 -translate-x-2 lg:-translate-x-4 items-center justify-center w-10 h-10 lg:w-12 lg:h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed z-10"
                   aria-label="Previous Projects"
                 >
@@ -213,7 +226,6 @@ const Projects = () => {
 
                 <button
                   onClick={nextSlide}
-                  disabled={currentIndex >= maxSlideIndex}
                   className="flex absolute right-0 top-1/2 translate-x-2 lg:translate-x-4 items-center justify-center w-10 h-10 lg:w-12 lg:h-12 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label="Next Projects"
                 >
