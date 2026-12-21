@@ -1,26 +1,60 @@
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { testimonials as fallbackTestimonials } from '../../datas/testimonials'
 import usePortfolioContent from '../../hooks/usePortfolioContent'
 import FadeIn from '../animations/FadeIn'
-import { getScrollBehavior } from '../../utils/motion'
+
+const AUTOPLAY_INTERVAL = 5000
 
 const Testimonials = () => {
   const testimonials = usePortfolioContent('testimonials', fallbackTestimonials)
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const scrollContainerRef = useRef(null)
+  const [slide, setSlide] = useState({ index: 0, previous: null, direction: 1, step: 0 })
+  const touchStart = useRef(null)
+  const [touching, setTouching] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const selectedIndex = testimonials.length ? slide.index % testimonials.length : 0
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const handleChange = () => {
+      setReducedMotion(preference.matches)
+    }
+    preference.addEventListener('change', handleChange)
+    return () => preference.removeEventListener('change', handleChange)
+  }, [])
+
+  useEffect(() => {
+    if (hovered || focused || touching || reducedMotion || testimonials.length < 2) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setSlide((current) => ({ index: (current.index + 1) % testimonials.length, previous: current.index % testimonials.length, direction: 1, step: current.step + 1 }))
+    }, AUTOPLAY_INTERVAL)
+    return () => window.clearInterval(timer)
+  }, [hovered, focused, touching, reducedMotion, testimonials.length])
 
   const scrollToIndex = (index) => {
-    setCurrentIndex(index)
-    scrollContainerRef.current?.scrollTo({
-      left: scrollContainerRef.current.offsetWidth * index,
-      behavior: getScrollBehavior(),
+    setSlide((current) => {
+      const previous = current.index % testimonials.length
+      if (previous === index) return current
+      return { index, previous, direction: index > previous ? 1 : -1, step: current.step + 1 }
     })
   }
 
   const changeSlide = (direction) => {
-    const nextIndex = (currentIndex + direction + testimonials.length) % testimonials.length
-    scrollToIndex(nextIndex)
+    const nextIndex = (selectedIndex + direction + testimonials.length) % testimonials.length
+    setSlide((current) => ({ index: nextIndex, previous: current.index % testimonials.length, direction, step: current.step + 1 }))
+  }
+
+  const handleTouchEnd = (event) => {
+    const start = touchStart.current
+    const end = event.changedTouches[0]
+    touchStart.current = null
+    setTouching(false)
+    if (!start || !end || testimonials.length < 2) return
+    const dx = end.clientX - start.x
+    const dy = end.clientY - start.y
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) changeSlide(dx < 0 ? 1 : -1)
   }
 
   if (!testimonials.length) return null
@@ -48,11 +82,21 @@ const Testimonials = () => {
         </FadeIn>
 
         <FadeIn delay={100}>
-          <div className="relative">
-            <div ref={scrollContainerRef} className="overflow-x-hidden scroll-smooth" style={{ scrollSnapType: 'x mandatory' }}>
-              <div className="flex">
-                {testimonials.map((testimonial) => (
-                  <article key={testimonial.id} className="w-full shrink-0 px-4" style={{ scrollSnapAlign: 'start' }}>
+          <div className="relative" role="region" aria-roledescription="carousel" aria-label="Testimonials"
+            onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true) }}
+            onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false) }}
+            onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
+            <div className="overflow-hidden" style={{ touchAction: 'pan-y' }}
+              onTouchStart={(event) => { const touch = event.touches[0]; if (touch) { touchStart.current = { x: touch.clientX, y: touch.clientY }; setTouching(true) } }}
+              onTouchEnd={handleTouchEnd} onTouchCancel={() => { touchStart.current = null; setTouching(false) }}
+              aria-live={hovered || focused || reducedMotion ? 'polite' : 'off'}>
+              <div className="grid">
+                {testimonials.map((testimonial, index) => {
+                  const active = index === selectedIndex
+                  const outgoing = !active && !reducedMotion && slide.previous === index
+                  const animation = slide.step && !reducedMotion && (active || outgoing)
+                    ? `${active ? 'testimonial-enter' : 'testimonial-exit'} 900ms ease-in-out both` : undefined
+                  return <article key={`${testimonial.id}-${slide.step}`} className={`col-start-1 row-start-1 w-full px-4 ${active ? 'z-10' : outgoing ? 'pointer-events-none' : 'hidden'}`} style={{ animation, '--slide-direction': slide.direction }} aria-hidden={!active} aria-roledescription="slide" aria-label={`${index + 1} of ${testimonials.length}`}>
                     <div className="mx-auto flex max-w-4xl flex-col items-stretch gap-6 md:flex-row">
                       <div className="relative h-72 w-full shrink-0 overflow-hidden rounded-2xl bg-white/5 md:w-1/3">
                         {testimonial.image ? (
@@ -76,7 +120,7 @@ const Testimonials = () => {
                       </div>
                     </div>
                   </article>
-                ))}
+                })}
               </div>
             </div>
 
@@ -86,12 +130,13 @@ const Testimonials = () => {
                   key={testimonial.id}
                   type="button"
                   onClick={() => scrollToIndex(index)}
-                  className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex ? 'w-6 bg-primary' : 'w-2 bg-white/30 hover:bg-white/50'}`}
+                  className={`h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${index === selectedIndex ? 'w-6 bg-primary' : 'w-2 bg-white/30 hover:bg-white/50'}`}
                   aria-label={`Go to testimonial ${index + 1}`}
-                  aria-current={index === currentIndex ? 'true' : undefined}
+                  aria-current={index === selectedIndex ? 'true' : undefined}
                 />
               ))}
             </div>
+
 
             <button
               type="button"

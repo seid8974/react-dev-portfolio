@@ -3,8 +3,9 @@ import { loadPortfolioContent } from '../utils/portfolioContent'
 
 const REFRESH_INTERVAL_MS = 30_000
 
-export default function usePortfolioContent(type, fallback) {
+export default function usePortfolioContent(type, fallback, withStatus = false) {
   const [items, setItems] = useState(fallback)
+  const [status, setStatus] = useState('loading')
 
   useEffect(() => {
     let active = true
@@ -17,9 +18,13 @@ export default function usePortfolioContent(type, fallback) {
         const content = await loadPortfolioContent(type, fallback)
         if (active) {
           setItems((current) => JSON.stringify(current) === JSON.stringify(content) ? current : content)
+          setStatus('ready')
         }
       } catch (error) {
-        if (active) console.error(`Could not load ${type} from Supabase:`, error)
+        if (active) {
+          console.error(`Could not load ${type} from Supabase:`, error)
+          setStatus('error')
+        }
       } finally {
         loading = false
       }
@@ -41,5 +46,5 @@ export default function usePortfolioContent(type, fallback) {
     }
   }, [type, fallback])
 
-  return items
+  return withStatus ? { items, status } : items
 }

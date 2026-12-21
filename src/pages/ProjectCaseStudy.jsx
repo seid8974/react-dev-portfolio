@@ -18,13 +18,19 @@ const sections = [
 const ProjectCaseStudy = () => {
   const { slug } = useParams()
   const { hash } = useLocation()
-  const projects = usePortfolioContent('projects', fallbackProjects)
+  const { items: projects, status } = usePortfolioContent('projects', fallbackProjects, true)
   const project = projects.find((item) => item.slug === slug)
 
   useEffect(() => {
     if (hash === '#demo-video' && project) document.getElementById('demo-video')?.scrollIntoView()
   }, [hash, project])
 
+  if (!project && status === 'loading') return <main className="flex min-h-screen items-center justify-center bg-black text-white/70" role="status">Loading case study…</main>
+  if (!project && status === 'error') return <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black px-4 text-white" role="alert">
+    <p>Could not load this case study. Please try again.</p>
+    <button type="button" onClick={() => window.location.reload()} className="rounded-lg border border-white/20 px-4 py-2">Try again</button>
+    <Link to="/#projects" className="text-primary">Back to projects</Link>
+  </main>
   if (!project) return <NotFound />
   const preview = getProjectPreview(project)
 

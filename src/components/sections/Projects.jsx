@@ -20,6 +20,7 @@ const Projects = () => {
   const selectedCategory = categories.includes(activeCategory) ? activeCategory : 'All';
   const [currentIndex, setCurrentIndex] = useState(0);
   const [visibleCardCount, setVisibleCardCount] = useState(1);
+  const [interactionPaused, setInteractionPaused] = useState(false);
   const scrollContainerRef = useRef(null);
 
   useEffect(() => {
@@ -83,6 +84,32 @@ const Projects = () => {
   };
   const maxSlideIndex = Math.max(0, filteredProjects.length - visibleCardCount);
 
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!container || interactionPaused || maxSlideIndex === 0 || motion.matches) return;
+    let frame;
+    let previous;
+    let position = container.scrollLeft;
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = undefined; });
+    observer.observe(container);
+    const tick = (time) => {
+      if (visible && !document.hidden && previous !== undefined) {
+        position += Math.min(time - previous, 50) * 0.012;
+        const halfTrack = container.scrollWidth / 2;
+        if (halfTrack > 0 && position >= halfTrack) position -= halfTrack;
+        container.scrollLeft = position;
+      }
+      previous = time;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    const stopForMotion = () => { if (motion.matches) cancelAnimationFrame(frame); };
+    motion.addEventListener('change', stopForMotion);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); motion.removeEventListener('change', stopForMotion); };
+  }, [interactionPaused, maxSlideIndex]);
+
   return (
     <section id="projects" className="relative py-20 bg-black overflow-hidden ">
       <div className="absolute inset-0 overflow-hidden">
@@ -135,9 +162,9 @@ const Projects = () => {
         </FadeIn>
 
         <FadeIn delay={200}>
-          <div className="relative">
+          <div className="relative" onMouseEnter={() => setInteractionPaused(true)} onMouseLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) setInteractionPaused(false); }} onFocusCapture={() => setInteractionPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setInteractionPaused(false); }} onTouchStart={() => setInteractionPaused(true)} onTouchEnd={() => setInteractionPaused(false)} onTouchCancel={() => setInteractionPaused(false)}>
             <div
-              className="overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar"
+              className="overflow-x-auto overscroll-x-contain hide-scrollbar scroll-auto"
               ref={scrollContainerRef}
               tabIndex={0}
               aria-label="Project cards. Use the left and right arrow keys to browse."
@@ -152,19 +179,24 @@ const Projects = () => {
               }}
               onScroll={(event) => {
                 const slide = event.currentTarget.querySelector("[data-project-slide]");
-                if (slide) setCurrentIndex(Math.round(event.currentTarget.scrollLeft / (slide.offsetWidth + 24)));
+                if (slide) setCurrentIndex(Math.min(maxSlideIndex, Math.round(event.currentTarget.scrollLeft / (slide.offsetWidth + 24))));
               }}
             >
               <div className="flex gap-6 pb-4">
+                <div className="flex shrink-0 gap-6">
                 {filteredProjects.map((project) => (
                   <div
                     key={project.id}
                     data-project-slide
-                    className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start"
+                    className="flex w-[calc(100vw-2rem)] md:w-[calc((min(100vw-3rem,80rem)-3rem)/2)] lg:w-[calc((min(100vw-4rem,80rem)-3rem)/3)] shrink-0"
                   >
                     <ProjectCard project={project} />
                   </div>
                 ))}
+                </div>
+                {maxSlideIndex > 0 && <div aria-hidden="true" inert className="flex shrink-0 gap-6">
+                  {filteredProjects.map((project) => <div key={project.id} className="flex w-[calc(100vw-2rem)] md:w-[calc((min(100vw-3rem,80rem)-3rem)/2)] lg:w-[calc((min(100vw-4rem,80rem)-3rem)/3)] shrink-0"><ProjectCard project={project} /></div>)}
+                </div>}
               </div>
             </div>
 
@@ -191,7 +223,7 @@ const Projects = () => {
             )}
 
             {maxSlideIndex > 0 && (
-              <div className="flex items-center justify-center gap-2 mt-8">
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
                 {Array.from({ length: maxSlideIndex + 1 }).map((_, index) => (
                   <button
                     key={index}

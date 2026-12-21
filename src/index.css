@@ -583,3 +583,12 @@ body:has(.admin-dashboard-light)::-webkit-scrollbar-track,
     width: 100%;
   }
 }
+@keyframes testimonial-enter {
+  from { transform: translateX(calc(var(--slide-direction) * 100%)); }
+  to { transform: translateX(0); }
+}
+
+@keyframes testimonial-exit {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(var(--slide-direction) * -100%)); }
+}
