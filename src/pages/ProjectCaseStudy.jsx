@@ -33,6 +33,7 @@ const ProjectCaseStudy = () => {
   </main>
   if (!project) return <NotFound />
   const preview = getProjectPreview(project)
+  const hasVisualPreview = preview.image || preview.video
 
   return (
     <main className="min-h-screen bg-black px-4 py-12 text-white sm:px-6 lg:px-8">
@@ -44,7 +45,7 @@ const ProjectCaseStudy = () => {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to projects
         </Link>
 
-        <header className={`mb-12 grid gap-8 ${preview.image ? 'lg:grid-cols-[0.9fr_1.1fr] lg:items-center' : ''}`}>
+        <header className={`mb-12 grid gap-8 ${hasVisualPreview ? 'lg:grid-cols-[0.9fr_1.1fr] lg:items-center' : ''}`}>
           <div>
             <p className="mb-4 inline-flex rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-sm text-primary">
               {project.category}
@@ -76,20 +77,18 @@ const ProjectCaseStudy = () => {
             </div>
           </div>
 
-          {preview.image && <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 shadow-2xl shadow-primary/5">
-            <img
-              src={preview.image}
-              alt={`${project.title} application screenshot`}
-              className="aspect-video w-full rounded-xl object-contain"
-              fetchPriority="high"
-            />
-            <figcaption className="px-3 pb-2 pt-3 text-sm text-white/60">
-              {project.title} — project preview
-            </figcaption>
-          </figure>}
+          {preview.video ? <ProjectVideo url={preview.video} title={project.title} /> : preview.image && <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 shadow-2xl shadow-primary/5">
+              <img
+                src={preview.image}
+                alt={`${project.title} application screenshot`}
+                className="aspect-video w-full rounded-xl object-contain"
+                fetchPriority="high"
+              />
+              <figcaption className="px-3 pb-2 pt-3 text-sm text-white/60">
+                {project.title} — project preview
+              </figcaption>
+            </figure>}
         </header>
-
-        {preview.video && <ProjectVideo url={preview.video} title={project.title} />}
 
         {!!project.technologies?.length && <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
           <h2 className="mb-4 text-xl font-semibold">Tools used</h2>

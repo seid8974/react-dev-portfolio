@@ -1,9 +1,21 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ChevronUp } from 'lucide-react'
 import { getScrollBehavior } from '../../utils/motion'
 
 const ScrollToTop = () => {
     const [isVisible, setIsVisible] = useState(false);
+    const { pathname, hash } = useLocation();
+
+    useEffect(() => {
+        if (hash) {
+            requestAnimationFrame(() => {
+                document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'auto', block: 'start' });
+            });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+    }, [pathname, hash]);
 
     useEffect(() => {
         const handleScroll = () => {

@@ -4,7 +4,6 @@ import Input from './ui/Input'
 import ProjectImageUploader from './ProjectImageUploader'
 import ProjectVideoUploader from './ProjectVideoUploader'
 import CategoryCombobox from './CategoryCombobox'
-import { getInitialPreviewType } from '../../utils/projectPreview'
 
 const fieldsByType = {
   projects: [
@@ -23,8 +22,6 @@ const readPath = (object, path) => path.split('.').reduce((value, key) => value?
 export default function ContentEditor({ type, entry, isNew = false, onSave, onCancel, saving }) {
   const [values, setValues] = useState(() => ({ ...entry, caseStudy: entry.caseStudy || {} }))
   const [error, setError] = useState('')
-  const [previewType, setPreviewType] = useState(() => getInitialPreviewType(entry))
-  const [previewChanged, setPreviewChanged] = useState(isNew)
 
   const setField = (path, value) => {
     if (path.includes('.')) {
@@ -39,7 +36,7 @@ export default function ContentEditor({ type, entry, isNew = false, onSave, onCa
     event.preventDefault()
     const item = { ...values }
     if (type === 'projects') {
-      if (previewChanged) item.previewType = previewType
+      delete item.previewType
       item.slug = (item.slug || item.title).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
       item.categories = Array.isArray(item.categories) ? item.categories : item.category ? [item.category] : []
       item.category = item.categories[0] || ''
@@ -77,22 +74,20 @@ export default function ContentEditor({ type, entry, isNew = false, onSave, onCa
             <ProjectImageUploader purpose="testimonial" onUploaded={(url) => setField('image', url)} />
           </div>}
           {type === 'projects' && <fieldset className="grid gap-4 rounded-xl border border-white/10 p-4 sm:col-span-2">
-            <legend className="px-1 text-sm font-medium">Project preview</legend>
-            <p className="text-sm text-white/60">Choose one preview. You can also leave it empty.</p>
-            <label className="grid gap-1.5 text-sm text-white/70">Preview type
-              <select value={previewType} onChange={(event) => { setPreviewType(event.target.value); setPreviewChanged(true) }} className="h-10 rounded-lg border border-white/10 bg-[#17191b] px-3 text-white focus-visible:ring-2 focus-visible:ring-primary">
-                <option value="none">No preview</option><option value="image">Image</option><option value="video">Video</option><option value="live">Live link</option>
-              </select>
+            <legend className="px-1 text-sm font-medium">Project media and links</legend>
+            <p className="text-sm text-white/60">Each item is optional. The card image is separate from the live app and demo video.</p>
+            <label className="grid gap-1.5 text-sm text-white/70">Card image URL (optional)
+              <Input type="text" placeholder="https://… or /images/projects/project.jpg" value={values.image || ''} onChange={(event) => setField('image', event.target.value)} />
             </label>
-            {previewType !== 'none' && <label className="grid gap-1.5 text-sm text-white/70">
-              {previewType === 'image' ? 'Image URL' : previewType === 'video' ? 'Demo video URL' : 'Live demo URL'}
-              <Input type={previewType === 'image' ? 'text' : 'url'} value={values[previewType === 'image' ? 'image' : previewType === 'video' ? 'demoVideoUrl' : 'demoUrl'] || ''} onChange={(event) => { setField(previewType === 'image' ? 'image' : previewType === 'video' ? 'demoVideoUrl' : 'demoUrl', event.target.value); setPreviewChanged(true) }} />
-            </label>}
-            {previewType === 'image' && <ProjectImageUploader onUploaded={(url) => { setField('image', url); setPreviewChanged(true) }} />}
-            {previewType === 'video' && <>
-              <ProjectVideoUploader onUploaded={(url) => { setField('demoVideoUrl', url); setPreviewChanged(true) }} />
-              <p className="text-xs text-white/60">You can also paste a YouTube link or a direct video URL.</p>
-            </>}
+            <ProjectImageUploader onUploaded={(url) => setField('image', url)} />
+            <label className="grid gap-1.5 text-sm text-white/70">Live demo URL (optional)
+              <Input type="url" value={values.demoUrl || ''} onChange={(event) => setField('demoUrl', event.target.value)} />
+            </label>
+            <label className="grid gap-1.5 text-sm text-white/70">Demo video URL (optional)
+              <Input type="url" placeholder="YouTube or direct video URL" value={values.demoVideoUrl || ''} onChange={(event) => setField('demoVideoUrl', event.target.value)} />
+            </label>
+            <ProjectVideoUploader onUploaded={(url) => setField('demoVideoUrl', url)} />
+            <p className="text-xs text-white/60">When a demo video is available, it appears on the case study. Otherwise, the project screenshot appears there.</p>
           </fieldset>}
           {error && <p role="alert" className="sm:col-span-2 text-sm text-red-400">{error}</p>}
           <div className="flex justify-end gap-2 border-t border-white/10 pt-4 sm:col-span-2">

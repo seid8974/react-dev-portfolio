@@ -1,4 +1,4 @@
-import { ArrowRight, Code2, ExternalLink, Play } from "lucide-react";
+import { ArrowRight, Code2, ExternalLink } from "lucide-react";
 import { useEffect, useId, useRef, useState } from 'react'
 import { FaGithub } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -23,13 +23,12 @@ const ProjectCard = ({ project }) => {
     observer.observe(element)
     return () => observer.disconnect()
   }, [description, expanded])
-  const { image, video } = getProjectPreview(project)
+  const { image } = getProjectPreview(project)
   const showImage = Boolean(image && image !== failedImage)
   const demoUrl = project.demoUrl
   const iconLinkClass = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-black/55 text-white backdrop-blur-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
-  const links = (demoUrl || video || githubUrl) && <div className="flex items-center gap-2">
+  const links = (demoUrl || githubUrl) && <div className="flex items-center gap-2">
     {demoUrl && <a href={demoUrl} target="_blank" rel="noopener noreferrer" className={iconLinkClass} aria-label={`Live demo for ${title}`} title="Live demo"><ExternalLink size={17} aria-hidden="true" /></a>}
-    {video && <Link to={`/projects/${project.slug}#demo-video`} className={iconLinkClass} aria-label={`Watch demo for ${title}`} title="Watch demo"><Play size={17} aria-hidden="true" /></Link>}
     {githubUrl && <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={iconLinkClass} aria-label={`Source code for ${title}`} title="Source code"><FaGithub size={17} aria-hidden="true" /></a>}
   </div>
 

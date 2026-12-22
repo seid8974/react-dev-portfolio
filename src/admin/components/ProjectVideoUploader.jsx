@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { supabase } from '../auth/supabase'
-import { MEDIA_BUCKET } from '../mediaStorage'
+import { LEGACY_IMAGE_BUCKET, MEDIA_BUCKET } from '../mediaStorage'
 import Button from './ui/Button'
 
 const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/ogg': 'ogg' }
@@ -32,9 +32,15 @@ export default function ProjectVideoUploader({ onUploaded }) {
     setMessage('')
     try {
       const path = `projects/videos/${crypto.randomUUID()}.${VIDEO_TYPES[file.type]}`
-      const { data, error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type })
+      let bucket = MEDIA_BUCKET
+      let result = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type })
+      if (result.error?.message?.toLowerCase().includes('bucket not found') && bucket !== LEGACY_IMAGE_BUCKET) {
+        bucket = LEGACY_IMAGE_BUCKET
+        result = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type })
+      }
+      const { data, error } = result
       if (error) throw error
-      const { data: video } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(data.path)
+      const { data: video } = supabase.storage.from(bucket).getPublicUrl(data.path)
       onUploaded(video.publicUrl)
       setMessage('Video uploaded. Save changes to publish it.')
     } catch (error) {
